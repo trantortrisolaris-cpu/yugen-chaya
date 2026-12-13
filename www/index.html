@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#6b4128">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Yūgen Chaya</title>
+<meta name="claude:search" content="Juego incremental (idle) de móvil ambientado en una casa de té japonesa para espíritus yōkai. Tocas la tetera, contratas ayudantes, reinauguras el café, cultivas té en una plantación y completas una enciclopedia de yōkai y tés. Estética de tatami, madera y paneles shoji; también conocido como idle game o clicker japonés.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f3e6d3;--bg2:#e8d3b5;--panel:#fff8ec;--ink:#3a2433;--mute:#7d6470;
+  --accent:#c2453d;--gold:#d9992b;--ok:#4f8a6b;--line:#d9c2a0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1e1426;--bg2:#2d1d38;--panel:#3a2646;--ink:#f6e8d2;--mute:#b79cb8;--accent:#ff7a6b;--gold:#f4b942;--ok:#7fd1a5;--line:#54385f}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Nunito",system-ui,sans-serif;overflow:hidden;user-select:none}
+#app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto}
+header{padding:10px 16px 6px;text-align:center}
+#ess{font-size:34px;font-weight:700;letter-spacing:.5px}
+#ess small{font-size:14px;color:var(--mute);font-weight:500;margin-left:4px}
+#ps{color:var(--mute);font-size:13px}
+#stage{position:relative;height:210px;margin:4px 12px;border-radius:22px;background:linear-gradient(var(--bg2),var(--bg));border:2px solid var(--line);overflow:hidden}
+#roof{position:absolute;top:0;left:0;right:0;height:34px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 55%,92% 100%,76% 55%,60% 100%,44% 55%,28% 100%,12% 55%,0 100%)}
+#floor{position:absolute;bottom:0;left:0;right:0;height:42px;background:var(--gold);opacity:.35}
+#pot{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:104px;height:104px;border:0;background:none;padding:0;cursor:pointer;transition:transform .08s}
+#pot:active{transform:translateX(-50%) scale(.92)}
+#pot svg{width:100%;height:100%}
+.ghost{position:absolute;bottom:56px;width:38px;height:44px;pointer-events:none;animation:drift var(--t) linear forwards}
+.ghost svg{width:100%;height:100%;animation:bob 1.2s ease-in-out infinite}
+@keyframes drift{from{left:-50px}to{left:calc(100% + 10px)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.pop{position:absolute;font-weight:700;color:var(--ok);pointer-events:none;animation:up .9s ease-out forwards;text-shadow:0 1px 0 var(--panel)}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+nav{display:flex;gap:8px;padding:8px 12px 4px}
+nav button{flex:1;padding:9px;border-radius:14px;border:2px solid var(--line);background:none;color:var(--mute);font:inherit;font-weight:700;font-size:14px}
+nav button.on{background:var(--panel);color:var(--ink);border-color:var(--accent)}
+#list{flex:1;overflow-y:auto;padding:6px 12px 16px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--panel);border:2px solid var(--line)}
+.row .ic{font-size:30px;width:40px;text-align:center}
+.row .tx{flex:1;min-width:0}
+.row b{display:block;font-size:15px}
+.row span{font-size:12.5px;color:var(--mute)}
+.jp{display:block;font-style:normal;font-size:11px;color:var(--mute);opacity:.9;margin:1px 0 2px;font-weight:500}
+header .jp{margin:0 0 2px}
+nav .jp{margin:0}
+.row button{min-width:92px;padding:10px 8px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:14px}
+.row button:disabled{background:var(--line);color:var(--mute)}
+#lant{display:none;text-align:center;padding:14px;border-radius:16px;border:2px dashed var(--gold);background:var(--panel)}
+#lant button{margin-top:8px;padding:10px 18px;border-radius:12px;border:0;background:var(--gold);color:#2a1a10;font:inherit;font-weight:700}
+.hint{font-size:13px;color:var(--mute);text-align:center;padding:6px 12px}
+@media (prefers-reduced-motion:reduce){.ghost svg{animation:none}}
+/* skin: tatami, madera, shoji */
+:root{--bg:#cfc58f;--panel:#fbf3df;--ink:#2b1d14;--mute:#6f573d;--accent:#b8372c;--gold:#b9852c;--ok:#3f7a4f;--line:#c4a672;--wood:#6b4128;--wood2:#8a5a3c;--heri:#4f5a38;--sh1:#fff4d6;--sh2:#ecd7a6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3d3a26;--panel:#3a2b1c;--ink:#f3e4c6;--mute:#cdb083;--accent:#c8442e;--gold:#e0b04a;--ok:#8fd1a0;--line:#6b4e30;--wood:#3a2314;--wood2:#7a5233;--heri:#14160c;--sh1:#8a6a38;--sh2:#3d2b18}}
+body{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background-color:var(--bg);background-image:linear-gradient(transparent 217px,var(--heri) 217px),repeating-linear-gradient(90deg,rgba(90,80,30,.14) 0 1px,transparent 1px 5px);background-size:100% 220px,auto}
+header{background:var(--wood);border-bottom:3px solid var(--accent);box-shadow:0 3px 0 rgba(0,0,0,.35);padding:8px 16px 8px}
+#ess{color:#f6ead0}#ess small,#ps,header .jp{color:#e3c9a0}
+#stage{margin:12px 12px 4px;border:7px solid var(--wood);border-radius:3px;box-shadow:inset 0 0 0 2px var(--wood2),0 3px 0 rgba(0,0,0,.3);background:repeating-linear-gradient(90deg,transparent 0 62px,var(--wood2) 62px 65px),repeating-linear-gradient(0deg,transparent 0 62px,var(--wood2) 62px 65px),radial-gradient(circle at 50% 75%,var(--sh1),var(--sh2))}
+#floor{opacity:1;height:38px;background:repeating-linear-gradient(90deg,var(--wood2) 0 38px,var(--wood) 38px 40px)}
+#shelf{position:absolute;left:8px;bottom:42px;display:flex;flex-wrap:wrap;max-width:96px;line-height:1;gap:2px;font-size:20px}
+nav{padding:10px 12px 0;gap:4px}
+nav button{background:var(--wood);color:#e3c9a0;border:2px solid var(--wood);border-bottom:0;border-radius:4px 4px 0 0;font-size:13px;padding:7px 2px}
+nav button.on{background:var(--panel);color:var(--ink);border-color:var(--wood)}
+nav .jp{color:inherit;opacity:.8;font-size:10.5px}
+#list{background:rgba(0,0,0,.08);border-top:3px solid var(--wood);margin-top:0;padding-top:10px}
+.row{border-radius:3px;border:2px solid var(--wood2);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--line)}
+.row.lock{border-style:dashed;opacity:.85}
+.row button{border-radius:3px;box-shadow:0 3px 0 #7d241c}
+.row button:disabled{background:#bdae8c;color:#6b5a40;box-shadow:none}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(92%,440px);padding:12px 16px;background:var(--wood);color:#f6ead0;border:2px solid var(--gold);border-radius:3px;z-index:30;font-size:14px;line-height:1.4;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#toast[hidden]{display:none}
+#lant{border-radius:3px;border:2px solid var(--wood2)}
+header{position:relative}
+.hb{position:absolute;top:8px;min-width:40px;height:34px;padding:0 6px;border:2px solid #e3c9a0;border-radius:3px;background:none;color:#e3c9a0;font:inherit;font-size:13px;font-weight:700}
+.hb.off{opacity:.6;text-decoration:line-through}
+#enc{position:fixed;inset:0;z-index:20;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+#enc[hidden]{display:none}
+.eh{display:flex;align-items:center;gap:10px;background:var(--wood);color:#f6ead0;padding:10px 12px;border-bottom:3px solid var(--accent)}
+.eh b{flex:1;font-size:16px}.eh .jp{color:#e3c9a0}#ecnt{font-size:13px;color:#e3c9a0}
+#encb{flex:1;overflow-y:auto;padding:4px 12px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+#encb h3{margin:12px 2px 0;font-size:15px;color:var(--ink)}
+.en{align-items:flex-start}.en span{font-size:13px;line-height:1.45;color:var(--ink)}.en.lock span{color:var(--mute)}
+.en .ic svg{width:34px;height:40px}
+.bq{display:flex;gap:6px;padding:6px;background:var(--wood);border-radius:3px;position:sticky;top:0;z-index:2;flex:none}
+.bq button{flex:1;padding:6px 0;border:2px solid var(--wood2);border-radius:3px;background:none;color:#e3c9a0;font:inherit;font-size:13px;font-weight:700}
+.bq button.on{background:var(--panel);color:var(--ink);border-color:var(--panel)}
+.mb{display:block;width:100%;text-align:left;padding:12px 14px;border:2px solid var(--wood2);border-radius:3px;background:var(--panel);color:var(--ink);font:inherit;font-size:15px;box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--line)}
+.mb .jp{margin-top:2px}.mb span{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.mb:disabled{opacity:1}.mb.good{background:#cfe8d3;color:#1f3a28;border-color:#3f7a4f}.mb.bad{background:#f3d2cc;color:#4a1d17;border-color:#b8372c}
+.mb.dng{background:var(--accent);color:#fff;border-color:#7d241c}
+.pop.rare{color:var(--gold);font-size:19px}
+.ghost.glow svg{filter:drop-shadow(0 0 6px var(--gold))}
+#intro{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#4a2e1c,#1a0f09 75%);color:#f6ead0}
+#intro[hidden]{display:none}
+.ib{position:relative;max-width:420px;width:100%;text-align:center;padding:26px 22px;border:3px solid #8a5a3c;border-radius:3px;background:rgba(58,35,20,.88);box-shadow:inset 0 0 0 3px rgba(58,35,20,.88),inset 0 0 0 4px #8a5a3c}
+.ie{font-size:54px;filter:drop-shadow(0 0 14px #f4b942)}
+.ie svg{width:140px;height:auto}
+#fb{background:var(--gold);color:#2a1a10;text-align:center;font-size:12.5px;font-weight:700;padding:5px 10px;line-height:1.35}#fb[hidden]{display:none}
+#ny{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,6,4,.8)}#ny[hidden]{display:none}
+.ib.nyc{animation:nyin .4s ease-out}@keyframes nyin{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.omc{display:flex;justify-content:center;padding:6px}.omc svg{width:120px;filter:drop-shadow(0 0 10px #f4b942)}
+.shake{animation:shk .85s ease-in-out}
+@keyframes shk{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg)}30%{transform:rotate(10deg)}45%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+.fort{text-align:center;padding:14px;border:2px solid var(--wood2);border-radius:3px;background:var(--panel)}
+.fort.g{border-color:var(--gold)}.fort.b{border-color:var(--accent)}
+.fk{font-size:44px;line-height:1.1}.fort p{margin:8px 0 0;font-size:14px}
+.ib h2{margin:8px 0 2px;font-size:20px}
+.ib .jp{color:#e3c9a0;font-size:12px;margin-bottom:10px}
+.ib p{font-size:14.5px;line-height:1.6;margin:12px 0 18px}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:#8a5a3c}.dot.on{background:#f4b942}
+.ib1{text-align:center;background:var(--accent);color:#fff;border-color:#7d241c;box-shadow:0 3px 0 #7d241c}
+.skip{margin-top:12px;background:none;border:0;color:#e3c9a0;font:inherit;font-size:13px;text-decoration:underline}
+.ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#f4b942;box-shadow:0 0 10px 3px #f4b942;animation:ffl 6s ease-in-out infinite}
+@keyframes ffl{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:.9;transform:translate(14px,-22px)}}
+@media (prefers-reduced-motion:reduce){.ff{animation:none;opacity:.5}}
+.rm{align-items:flex-start}.rm .ra{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rm .rb{min-width:0;padding:8px 12px;font-size:13px}
+.rs{display:block;font-style:normal;font-size:12.5px;color:var(--accent);font-weight:700;margin-top:4px}
+nav{gap:3px}nav button{font-size:12px;padding:7px 1px}nav .jp{font-size:10px}
+.sn{position:absolute;top:-22px;pointer-events:none;opacity:.9;z-index:1;animation:snf linear forwards}
+.sn.up{top:auto;bottom:-22px;animation-name:snu}
+@keyframes snf{to{transform:translate(var(--dx),250px) rotate(var(--rt))}}
+@keyframes snu{to{transform:translate(var(--dx),-250px) rotate(var(--rt));opacity:.2}}
+#moon{position:absolute;top:30px;right:12px;font-size:34px;filter:drop-shadow(0 0 12px #fff3b0);pointer-events:none}#moon[hidden]{display:none}
+#stage[data-s="sp"]{--sh1:#fff0f3;--sh2:#f3c3d2}#stage[data-s="sp"] #roof{background:#d96c8a}
+#stage[data-s="su"]{--sh1:#effff0;--sh2:#bfe3b4}#stage[data-s="su"] #roof{background:#2f9e8f}
+#stage[data-s="au"]{--sh1:#fff1de;--sh2:#f0c38a}#stage[data-s="au"] #roof{background:#c8642a}
+#stage[data-s="wi"]{--sh1:#f3f8ff;--sh2:#c9d8ec}#stage[data-s="wi"] #roof{background:#3b4a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #stage[data-s="sp"]{--sh1:#8a5a6a;--sh2:#3d1f2b}:root:not([data-theme="light"]) #stage[data-s="su"]{--sh1:#5a7a4a;--sh2:#243a22}:root:not([data-theme="light"]) #stage[data-s="au"]{--sh1:#8a5a2e;--sh2:#3d2210}:root:not([data-theme="light"]) #stage[data-s="wi"]{--sh1:#5a6f8a;--sh2:#1f2c3d}}
+@media (prefers-reduced-motion:reduce){.sn{display:none}}
+#wb{display:flex;gap:6px;padding:8px 12px 0}#wb[hidden]{display:none}
+#wb button{flex:1;padding:8px;border:2px solid var(--wood2);border-radius:3px;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:14px}
+#wb button.on{background:var(--wood);color:#f6ead0;border-color:var(--wood)}
+#farm{display:none;flex:1;overflow-y:auto;flex-direction:column;gap:8px;padding:10px 12px 16px;margin-top:6px;border-top:3px solid var(--wood);background:rgba(60,110,50,.12)}
+#app.farm #stage,#app.farm nav,#app.farm #list{display:none}#app.farm #farm{display:flex}
+.pls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pl{padding:10px;border:2px solid var(--wood2);border-radius:3px;background:var(--panel);display:flex;flex-direction:column;gap:4px;min-width:0}
+.pl .pn{font-size:14px;display:block}.pl .pt{font-size:12px;color:var(--mute)}
+.pg{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pg .bar{display:block;height:100%;background:var(--ok);width:0;transition:width .8s linear}
+.pl .ra{display:flex;margin-top:4px}.pl .rb{flex:1;padding:8px 6px;border:0;border-radius:3px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:13px;box-shadow:0 3px 0 #7d241c}
+.pl .rb:disabled,.rm .rb:disabled{background:#bdae8c;color:#6b5a40;box-shadow:none}
+.rm .rb.sel{outline:3px solid var(--gold)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="be" class="hb" style="left:10px" aria-label="Menú">☰</button><button id="bm" class="hb" style="right:10px" aria-label="Música">♪</button>
+    <div class="jp">幽玄茶屋 · ゆうげんちゃや</div>
+    <div id="ess">0<small>esencia 霊気</small></div>
+    <div id="ps"></div>
+  </header><div id="fb" hidden></div><div id="wb" hidden></div>
+  <div id="stage"><div id="roof"></div><div id="floor"></div><div id="shelf"></div><div id="moon" hidden>🌕</div>
+    <button id="pot" aria-label="Preparar té">
+      <svg viewBox="0 0 100 100"><path d="M30 20q-6-10 4-14M44 22q-6-12 4-16M58 20q-6-10 4-14" stroke="var(--mute)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+      <path d="M20 54q-14-2-17-15l7-2q2 8 12 9z" fill="var(--pc)" stroke="#3a2433" stroke-width="2.5" stroke-linejoin="round"/><rect x="72" y="52" width="24" height="9" rx="4.5" fill="var(--pc)" stroke="#3a2433" stroke-width="2.5"/><ellipse cx="46" cy="60" rx="30" ry="23" fill="var(--pc)" stroke="#3a2433" stroke-width="2.5"/>
+      <ellipse cx="46" cy="40" rx="14" ry="4.5" fill="var(--pc)" stroke="#3a2433" stroke-width="2.5"/><circle cx="46" cy="34" r="4" fill="var(--pc)" stroke="#3a2433" stroke-width="2.5"/>
+      <path d="M30 52q5-6 13-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".35"/><path d="M18 64q28 12 56 0" stroke="#e8c88a" stroke-width="2" fill="none" opacity=".8"/></svg>
+    </button>
+  </div>
+  <nav><button id="t1" class="on">Ayudantes<i class="jp">手伝い · てつだい</i></button><button id="t2">Mejoras<i class="jp">強化 · きょうか</i></button><button id="t4" style="display:none">Tés<i class="jp">お茶 · おちゃ</i></button><button id="t5" style="display:none">Salas<i class="jp">部屋 · へや</i></button><button id="t3">Linternas<i class="jp">提灯 · ちょうちん</i></button></nav>
+  <div id="list"></div><div id="farm"></div>
+</div>
+<div id="ny" hidden></div><div id="intro" hidden></div><div id="toast" hidden></div><div id="enc" hidden><div class="eh"><b id="etl"></b><span id="ecnt"></span><button id="ec" class="hb" style="position:static" aria-label="Cerrar">✕</button></div><div id="encb"></div></div>
+<script>
+const GENS=[
+ {n:"Susuwatari servidor",j:"ススワタリ · 煤渡り",i:"🌰",c:15,p:.1},
+ {n:"Kaeru camarera",j:"かえる · 蛙",i:"🐸",c:130,p:1},
+ {n:"Chōchin cocinero",j:"ちょうちん · 提灯",i:"🏮",c:1600,p:8},
+ {n:"Tanuki pastelero",j:"たぬき · 狸",i:"🦝",c:25000,p:47},
+ {n:"Kitsune maestro de té",j:"狐の茶師 · きつねのちゃし",i:"🦊",c:4e5,p:260},
+ {n:"Yuki-onna heladera",j:"雪女 · ゆきおんな",i:"❄️",c:7e6,p:1400},
+ {n:"Ryūjin chef marino",j:"龍神 · りゅうじん",i:"🐉",c:1.5e8,p:7800},
+ {n:"Fūjin refrescador",j:"風神 · ふうじん",i:"🌬️",c:4e9,p:44000,l:0},
+ {n:"Raijin tamborilero",j:"雷神 · らいじん",i:"⚡",c:1.2e11,p:260000,l:4},
+ {n:"Tsukuyomi infusor lunar",j:"月読 · つくよみ",i:"🌙",c:4e12,p:1.6e6,l:10},
+ {n:"Amaterasu del sol",j:"天照 · あまてらす",i:"☀️",c:1.5e14,p:1e7,l:18},
+ {n:"Inari cultivador",j:"稲荷神 · いなりのかみ",i:"🌾",c:8e15,p:6e7,l:24},
+ {n:"Susanoo del sake",j:"須佐之男 · すさのお",i:"🍶",c:5e17,p:4e8,l:34},
+ {n:"Izanagi purificador",j:"伊邪那岐 · いざなぎ",i:"🌊",c:4e19,p:3e9,l:46},
+ {n:"Benzaiten musicista",j:"弁財天 · べんざいてん",i:"🎶",c:3e21,p:2.4e10,l:10,ga:1},
+ {n:"Ebisu pescador",j:"恵比寿 · えびす",i:"🎣",c:2.5e23,p:2e11,l:20,ga:2},
+ {n:"Daikokuten banquero",j:"大黒天 · だいこくてん",i:"💰",c:2e25,p:1.6e12,l:30,ga:3}
+];
+const UPS=[
+ {n:"Chaba selecta",j:"茶葉 · ちゃば",i:"🍃",d:"+1 esencia por toque",c:25,g:2.6},
+ {n:"Tatami nuevo",j:"畳 · たたみ",i:"🟫",d:"Ayudantes +10% · nv.3 atrae a los tengu",c:5000,g:4.5},
+ {n:"Andon de papel",j:"行灯 · あんどん",i:"🕯️",d:"Producción total +25% · atrae a los hitodama",c:1e6,g:6}
+];
+const TEAS=[
+ {n:"Sencha",j:"煎茶 · せんちゃ",l:2,c:25000,m:.1,h:0},
+ {n:"Matcha",j:"抹茶 · まっちゃ",l:5,c:8e5,m:.2,h:90},
+ {n:"Hojicha",j:"ほうじ茶 · ほうじちゃ",l:9,c:4e7,m:.35,h:200},
+ {n:"Gyokuro",j:"玉露 · ぎょくろ",l:14,c:2e9,m:.6,h:290},
+ {n:"Genmaicha",j:"玄米茶 · げんまいちゃ",l:20,c:1e11,m:.9,h:40},
+ {n:"Sakurayu",j:"桜湯 · さくらゆ",l:28,c:5e12,m:1.3,h:330},
+ {n:"Tencha",j:"碁茶 · てんちゃ",l:38,c:3e14,m:2,h:150},
+ {n:"Kabusecha",j:"被せ茶 · かぶせちゃ",l:50,c:2e16,m:2.6,h:200},
+ {n:"Kamairicha",j:"釜炒り茶 · かまいりちゃ",l:65,c:1.5e18,m:3.2,h:100},
+ {n:"Wakōcha",j:"和紅茶 · わこうちゃ",l:80,c:1e20,m:4,h:10},
+ {n:"Kobucha",j:"昆布茶 · こぶちゃ",l:100,c:8e21,m:5,h:260},
+ {n:"Shincha",j:"新茶 · しんちゃ",l:125,c:6e23,m:7,h:60},
+ {n:"Uji-cha",j:"宇治茶 · うじちゃ",l:10,c:5e25,m:9,h:120,ga:1},
+ {n:"Yame-cha",j:"八女茶 · やめちゃ",l:20,c:4e27,m:12,h:240,ga:2},
+ {n:"Sayama-cha",j:"狭山茶 · さやまちゃ",l:30,c:3e29,m:16,h:20,ga:3}
+];
+const POTS=[
+ {col:"#a8502e",n:"Kyūsu de barro",j:"急須 · きゅうす"},
+ {col:"#2e2e35",n:"Tetsubin de hierro",j:"鉄瓶 · てつびん",c:6000,a:"atrae a los oni"},
+ {col:"#7fa58f",n:"Celadón de Kioto",j:"青磁 · せいじ",c:3e5},
+ {col:"#c9ced6",n:"Tetera de plata",j:"銀瓶 · ぎんびん",c:4e7,a:"atrae a los kitsune"},
+ {col:"#d9a528",n:"Tetera de oro",j:"金瓶 · きんびん",c:1e10},
+ {col:"#2f9e6a",n:"Tetera de jade",j:"翡翠 · ひすい",c:5e12,l:6},
+ {col:"#5a1a24",n:"Tetera de laca de Wajima",j:"輪島塗 · わじまぬり",c:2e15,l:14},
+ {col:"#7a2f8a",n:"Tetera imperial",j:"御用達 · ごようたし",c:4e18,l:30}
+];
+const S0=()=>({e:0,run:0,g:GENS.map(()=>0),u:UPS.map(()=>0),te:TEAS.map(()=>0),pt:0,seen:[],ver:1,on:0,rx:0,rb:0,zn:0,zh:0,zt:0,sk:0,sbt:0,sbc:0,fr:{},inc:0,Ls:0,ga:0,sg:0,ss:0,sl:[0,0,0,0,0],qh:[],fn:3,fc:Array(12).fill(-1),ft:Array(12).fill(0),fh:0,fu:[0,0,0],fx:0,ib:[0,0,0],fs:0,bo:0,qd:"",intro:0,ot:0,pb:{m:1,u:0},yb:0,om:0,oc:0,ac:[],clk:0,tq:0,ev:0,pc:0,L:0,t:Date.now()});
+let S=S0(),tab=1;
+try{const r=localStorage.getItem("yc1");if(r)S=Object.assign(S0(),JSON.parse(r))}catch(e){}
+
+while(S.g.length<GENS.length)S.g.push(0);while(S.u.length<UPS.length)S.u.push(0);while(S.te.length<TEAS.length)S.te.push(0);
+const gc=i=>Math.ceil(GENS[i].c*Math.pow(1.15,S.g[i]));
+const tc=i=>Math.ceil(TEAS[i].c*Math.pow(1.8,S.te[i]));
+// compra por lotes: x1, x10, x100, Máx
+let bq=1,UP=[];
+const sumc=(c,r,n,k)=>Math.ceil(c*Math.pow(r,n)*(Math.pow(r,k)-1)/(r-1));
+const maxk=(c,r,n,E)=>Math.max(0,Math.floor(Math.log(1+E*(r-1)/(c*Math.pow(r,n)))/Math.log(r)));
+const bk=(c,r,n)=>{const k=bq||Math.max(1,maxk(c,r,n,S.e));return[k,sumc(c,r,n,k)]};
+const lbl=q=>(q[0]>1?"×"+q[0]+"<br>":"")+fmt(q[1]);
+function brow(ic,n,j,d,c,r,cnt,ap){const mk=()=>bk(c,r,cnt),q=mk(),el=row(ic,n,j,d,q,S.e>=q[1],()=>{const z=mk();if(S.e>=z[1]){S.e-=z[1];ap(z[0]);render()}}),bt=el.querySelector("button");
+ UP.push(()=>{const z=mk(),h=lbl(z);if(bt.dataset.h!==h){bt.dataset.h=h;bt.innerHTML=h}bt.disabled=S.e<z[1]});return el}
+function qbar(){const d=document.createElement("div");d.className="bq";[[1,"×1"],[10,"×10"],[100,"×100"],[0,"Máx"]].forEach(a=>{const b=document.createElement("button");b.textContent=a[1];if(bq===a[0])b.className="on";b.onclick=()=>{bq=a[0];render()};d.appendChild(b)});return d}
+const tm=()=>1+TEAS.reduce((a,t,i)=>a+t.m*S.te[i],0)*(1+.25*S.sl[3]);
+const pw=()=>Math.pow(1.1,S.u[1])*Math.pow(1.25,S.u[2])*tm()*lm()*Math.pow(1.5,S.pt)*bm()*am()*pbm()*fp()*zm()*gm()*fm()*ibm();
+const am=()=>1+.01*S.ac.length;
+// sellos dorados: +10% de producción por sello ganado, y el sello de prosperidad (×1.2 por nivel)
+const gm=()=>(1+.1*S.sg)*Math.pow(1.2,S.sl[0]);
+// plantación: maestría (+1% por cada 400 hojas cosechadas, máx. +50%) e infusiones activas
+const fm=()=>1+Math.min(.5,S.fx/20000);
+const ibm=()=>Date.now()<S.ib[0]?1.5:1;
+const pbm=()=>Date.now()<S.pb.u?S.pb.m:1;
+// festivales por fecha real: prod, tip (propinas), spawn (visitas), oni, rare
+const FEST=[
+{n:"Año Nuevo",j:"お正月 · おしょうがつ",i:"🎍",f:[1,1],t:[1,7],e:{prod:1.25}},
+{n:"Setsubun",j:"節分 · せつぶん",i:"👹",f:[2,1],t:[2,5],e:{oni:4}},
+{n:"Hanami",j:"花見 · はなみ",i:"🌸",f:[3,20],t:[4,10],e:{prod:1.2}},
+{n:"Tanabata",j:"七夕 · たなばた",i:"🎋",f:[7,1],t:[7,10],e:{tip:2}},
+{n:"Obon",j:"お盆 · おぼん",i:"🏮",f:[8,10],t:[8,17],e:{tip:2,spawn:2}},
+{n:"Tsukimi",j:"月見 · つきみ",i:"🌕",f:[9,15],t:[10,5],e:{rare:2}},
+{n:"Momijigari",j:"紅葉狩り · もみじがり",i:"🍁",f:[11,1],t:[11,25],e:{prod:1.2}},
+{n:"Bōnenkai",j:"忘年会 · ぼうねんかい",i:"🍶",f:[12,20],t:[12,31],e:{tip:2}}];
+let FC=null,FT=0;
+const fe=()=>{const n=Date.now();if(n-FT>3e4){FT=n;const d=new Date(),v=(d.getMonth()+1)*100+d.getDate();FC=FEST.find(x=>v>=x.f[0]*100+x.f[1]&&v<=x.t[0]*100+x.t[1])||null}return FC};
+const fp=()=>{const f=fe();return f&&f.e.prod||1};
+// jardín zen: la armonía baja 1% por minuto
+const zh=()=>Math.max(0,(S.zh||0)-(Date.now()-(S.zt||0))/60000);
+const zm=()=>S.zn>0?1+zh()/100*(.1+.05*S.zn):1;
+const bm=()=>Date.now()<S.bo?2:1;
+function ghostRow(ic,n,j,d){const r=document.createElement("div");r.className="row lock";r.innerHTML='<div class="ic">'+ic+'</div><div class="tx"><b>'+n+'</b><i class="jp">'+j+'</i><span>'+d+'</span></div>';return r}
+const mys=()=>ghostRow("？","？？？","影 · かげ","Algo se mueve entre las sombras…");
+const lock=t=>ghostRow("🔒",t.n,t.j,t.ga>S.ga?"Requiere Gran Apertura "+t.ga:"Se abre con "+t.l+" 🏮");
+const uc=i=>Math.ceil(UPS[i].c*Math.pow(UPS[i].g,S.u[i]));
+const lm=()=>Math.pow(1.05,S.pc);
+const tapV=()=>(1+S.u[0])*lm()*tm()*Math.pow(1.5,S.pt)*bm()*am()*pbm()*fp()*gm()*fm()*ibm();
+const ps=()=>GENS.reduce((a,g,i)=>a+g.p*S.g[i],0)*pw();
+const bg=()=>S.run<1e6?0:Math.floor(4*Math.log10(S.run/1e6))+1;
+const gain=()=>Math.floor(bg()*(1+.2*S.sl[1]));
+const fmt=n=>{if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+"";
+ const s=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];let k=0;while(n>=1000&&k<11){n/=1000;k++}return n.toFixed(n<10?2:1)+s[k]};
+
+// Offline progress (20 %)
+offl((Date.now()-S.t)/1000);
+
+function add(v){S.e+=v;S.run+=v}
+const $=id=>document.getElementById(id);
+function pop(txt,x,y,c){const p=document.createElement("div");p.className="pop"+(c||"");p.textContent=txt;p.style.left=x+"px";p.style.top=y+"px";$("stage").appendChild(p);setTimeout(()=>p.remove(),900)}
+
+$("pot").addEventListener("pointerdown",e=>{tapSnd();S.clk++;const v=tapV();add(v);const r=$("stage").getBoundingClientRect();pop("+"+fmt(v),e.clientX-r.left-10,e.clientY-r.top-30);render(true)});
+
+// Customers
+const st='stroke="#3a2433" stroke-width="2" stroke-linejoin="round"',sv=b=>'<svg viewBox="0 0 40 46">'+b+'</svg>';
+const YK=[
+ // kappa 河童
+ sv('<ellipse cx="20" cy="36" rx="16" ry="9" fill="#8a6a3c" '+st+'/><ellipse cx="20" cy="27" rx="14" ry="15" fill="#6bb58a" '+st+'/><path d="M6.5 22Q8 12 20 12Q32 12 33.5 22Q27 17 20 18Q13 17 6.5 22Z" fill="#2b2b33"/><ellipse cx="20" cy="11" rx="8" ry="3.2" fill="#cfe9f2" '+st+'/><circle cx="14" cy="22" r="3.2" fill="#fff"/><circle cx="26" cy="22" r="3.2" fill="#fff"/><circle cx="14" cy="22" r="1.4" fill="#3a2433"/><circle cx="26" cy="22" r="1.4" fill="#3a2433"/><ellipse cx="20" cy="31" rx="6" ry="3.2" fill="#f4b942" '+st+'/>'),
+ // kasa-obake 傘お化け
+ sv('<rect x="13" y="38" width="14" height="3.5" rx="1" fill="#8a5a3c" '+st+'/><path d="M16 41.5v3.5M24 41.5v3.5" stroke="#3a2433" stroke-width="2.5"/><path d="M20 24v15" fill="none" '+st+'/><path d="M3 25Q3 3 20 3Q37 3 37 25Q28 20 20 25Q12 20 3 25Z" fill="#c2453d" '+st+'/><path d="M20 3V22M11 6Q8 14 7 23M29 6Q32 14 33 23" stroke="#3a2433" stroke-width="1.2" fill="none" opacity=".5"/><circle cx="20" cy="14" r="5.5" fill="#fff" '+st+'/><circle cx="20" cy="14" r="2.3" fill="#3a2433"/><path d="M24 25v7q3 3 5 0v-8" fill="#f28b9b" '+st+'/>'),
+ // chōchin-obake 提灯お化け
+ sv('<rect x="12" y="3" width="16" height="6" rx="2" fill="#3a2433"/><rect x="12" y="38" width="16" height="6" rx="2" fill="#3a2433"/><ellipse cx="20" cy="23" rx="15" ry="16" fill="#f4b942" '+st+'/><path d="M6 15Q20 19 34 15M6 31Q20 35 34 31" fill="none" stroke="#c98a1a" stroke-width="1.5"/><circle cx="14" cy="20" r="2.4" fill="#3a2433"/><circle cx="26" cy="20" r="2.4" fill="#3a2433"/><path d="M11 26q9 9 18 0z" fill="#7a1f2b" '+st+'/><path d="M17 29q3 8 6 0" fill="#f28b9b"/>'),
+ // oni 鬼
+ sv('<circle cx="20" cy="26" r="15" fill="#e8766b" '+st+'/><path d="M5 22Q4 8 20 9Q36 8 35 22Q28 15 20 17Q12 15 5 22Z" fill="#2b2b33"/><path d="M11 13L13 2L18 11M22 11L27 2L29 13" fill="#fff8ec" '+st+'/><path d="M10 20l7 3M30 20l-7 3" stroke="#3a2433" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="25" r="2" fill="#3a2433"/><circle cx="26" cy="25" r="2" fill="#3a2433"/><path d="M12 33q8 4 16 0" fill="none" '+st+'/><path d="M14 33l2.5-6 2.5 6M21 33l2.5-6 2.5 6" fill="#fff" stroke="#3a2433" stroke-width="1.5" stroke-linejoin="round"/>'),
+ // hitodama 人魂
+ sv('<path d="M20 2Q33 17 32 30Q31 44 20 44Q9 44 8 30Q7 17 20 2Z" fill="#8fd3f5" '+st+'/><circle cx="15" cy="30" r="2.3" fill="#3a2433"/><circle cx="25" cy="30" r="2.3" fill="#3a2433"/><path d="M16 36q4 3 8 0" fill="none" '+st+'/>'),
+ // tengu 天狗
+ sv('<circle cx="20" cy="25" r="14" fill="#d8452f" '+st+'/><path d="M6 23Q2 12 12 12M34 23Q38 12 28 12" fill="#fff" '+st+'/><path d="M12 11h16l-3-7H15z" fill="#2b2b33"/><path d="M17 25Q20 22 23 25L21 39Q20 41 19 39Z" fill="#e8664d" '+st+'/><path d="M10 19l7 3M30 19l-7 3" stroke="#3a2433" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="24" r="2" fill="#fff3b0"/><circle cx="26" cy="24" r="2" fill="#fff3b0"/>'),
+ // kitsune 狐
+ sv('<path d="M4 4L15 12H25L36 4Q39 24 20 43Q1 24 4 4Z" fill="#f8f3e6" '+st+'/><path d="M8 14Q12 20 14 27M32 14Q28 20 26 27" stroke="#c2453d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M12 23q3-2.5 6 0M22 23q3-2.5 6 0" stroke="#3a2433" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="34" rx="2.6" ry="2" fill="#3a2433"/>'),
+ // nekomata 猫又
+ sv('<path d="M7 42Q-3 34 5 24M33 42Q43 34 35 24" fill="none" stroke="#3a2433" stroke-width="5" stroke-linecap="round"/><path d="M7 42Q-3 34 5 24M33 42Q43 34 35 24" fill="none" stroke="#e8a35a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="20" cy="33" rx="12" ry="11" fill="#e8a35a" '+st+'/><path d="M9 17L10 4L18 11M31 17L30 4L22 11" fill="#e8a35a" '+st+'/><circle cx="20" cy="21" r="11" fill="#e8a35a" '+st+'/><ellipse cx="15.5" cy="20" rx="2.6" ry="3.2" fill="#f4e04a"/><ellipse cx="24.5" cy="20" rx="2.6" ry="3.2" fill="#f4e04a"/><path d="M15.5 17.5v5M24.5 17.5v5" stroke="#3a2433" stroke-width="1.4"/><path d="M18.5 25h3l-1.5 2z" fill="#e0707a"/>'),
+ // ittan-momen 一反木綿
+ sv('<path d="M2 20Q11 7 20 17T38 13V23Q29 31 20 25T2 31Z" fill="#fbf7ea" '+st+'/><circle cx="9" cy="23" r="1.9" fill="#3a2433"/><circle cx="14" cy="21" r="1.9" fill="#3a2433"/><path d="M10 27q2 1.5 4-.5" fill="none" stroke="#3a2433" stroke-width="1.4"/>'),
+ // noppera-bō のっぺらぼう
+ sv('<path d="M7 45Q9 29 20 29Q31 29 33 45Z" fill="#3b4a7a" '+st+'/><rect x="13" y="35" width="14" height="4" fill="#c2453d"/><ellipse cx="20" cy="17" rx="11" ry="13" fill="#f6e8d2" '+st+'/><path d="M9 15Q10 3 20 4Q30 3 31 15Q26 9 20 10Q14 9 9 15Z" fill="#2b2b33"/>'),
+ // nurarihyon ぬらりひょん
+ sv('<path d="M6 45Q8 32 20 31Q32 32 34 45Z" fill="#6a3d7a" '+st+'/><ellipse cx="20" cy="17" rx="9" ry="15" fill="#e8c9a0" '+st+'/><path d="M13 21q3-2 5 0M22 21q3-2 5 0" fill="none" stroke="#3a2433" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 18.5q3-3 6-1M21.5 17.5q3-2 6 1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 27q5 3 10 0" fill="none" stroke="#3a2433" stroke-width="1.8" stroke-linecap="round"/>'),
+ // kodama 木霊
+ sv('<ellipse cx="20" cy="27" rx="13" ry="15" fill="#eef5ea" '+st+'/><path d="M20 12Q23 4 31 5Q28 12 20 12Z" fill="#6bb58a" '+st+'/><ellipse cx="14.5" cy="24" rx="2.6" ry="3.6" fill="#1a0f09"/><ellipse cx="25.5" cy="24" rx="2.6" ry="3.6" fill="#1a0f09"/><ellipse cx="20" cy="32" rx="2" ry="2.6" fill="#1a0f09"/>'),
+ // rokurokubi
+ sv('<path d="M10 46Q12 35 20 35Q28 35 30 46Z" fill="#8a3d5c" '+st+'/><path d="M20 35Q10 29 21 24Q30 20 20 16" fill="none" stroke="#1a0f09" stroke-width="8" stroke-linecap="round"/><path d="M20 35Q10 29 21 24Q30 20 20 16" fill="none" stroke="#f6e8d2" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="10" r="7.5" fill="#f6e8d2" '+st+'/><path d="M12.5 9Q13 1.5 20 2Q27 1.5 27.5 9Q24 5 20 6Q16 5 12.5 9Z" fill="#1a0f09"/><path d="M16 11.5q1.5-1.5 3 0M21 11.5q1.5-1.5 3 0" fill="none" stroke="#1a0f09" stroke-width="1.2"/>'),
+ // jorōgumo
+ sv('<path d="M14 30Q4 25 3 37M14 34Q4 34 5 45M26 30Q36 25 37 37M26 34Q36 34 35 45" fill="none" stroke="#1a0f09" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="37" rx="9" ry="8" fill="#4a2a5a" '+st+'/><ellipse cx="20" cy="26" rx="6.5" ry="5.5" fill="#b8372c" '+st+'/><circle cx="20" cy="14" r="7" fill="#f6e8d2" '+st+'/><path d="M12.5 13Q13 4 20 4.5Q27 4 27.5 13Q24 8 20 9Q16 8 12.5 13Z" fill="#1a0f09"/><circle cx="17" cy="15" r="1.1" fill="#c2453d"/><circle cx="23" cy="15" r="1.1" fill="#c2453d"/>'),
+ // zashiki-warashi
+ sv('<path d="M9 46Q10 29 20 29Q30 29 31 46Z" fill="#c2453d" '+st+'/><circle cx="20" cy="18" r="10.5" fill="#f6e8d2" '+st+'/><path d="M9 19Q8 6 20 6Q32 6 31 19Q29 12 20 13Q11 12 9 19Z" fill="#1a0f09"/><circle cx="16" cy="19" r="1.4" fill="#1a0f09"/><circle cx="24" cy="19" r="1.4" fill="#1a0f09"/><ellipse cx="13" cy="23" rx="2" ry="1.2" fill="#f28b9b"/><ellipse cx="27" cy="23" rx="2" ry="1.2" fill="#f28b9b"/><path d="M18 24q2 1.8 4 0" fill="none" stroke="#1a0f09" stroke-width="1.2"/>'),
+ // umibōzu
+ sv('<path d="M3 46Q4 13 20 11Q36 13 37 46Z" fill="#1f2a44" '+st+'/><circle cx="14" cy="26" r="3.2" fill="#fff"/><circle cx="26" cy="26" r="3.2" fill="#fff"/><circle cx="14" cy="26" r="1.4" fill="#1a0f09"/><circle cx="26" cy="26" r="1.4" fill="#1a0f09"/><path d="M0 40q5-4 10 0t10 0t10 0t10 0" fill="none" stroke="#8fd3f5" stroke-width="2.6" stroke-linecap="round"/><path d="M12 17Q20 12 28 17" fill="none" stroke="#4b5b8a" stroke-width="2" stroke-linecap="round"/>'),
+ // gashadokuro
+ sv('<path d="M8 22Q8 5 20 5Q32 5 32 22Q32 28 28 30V41H12V30Q8 28 8 22Z" fill="#f2ecd8" '+st+'/><ellipse cx="14" cy="21" rx="4" ry="5" fill="#1a0f09"/><ellipse cx="26" cy="21" rx="4" ry="5" fill="#1a0f09"/><circle cx="14" cy="22" r="1.3" fill="#8fd3f5"/><circle cx="26" cy="22" r="1.3" fill="#8fd3f5"/><path d="M20 26l-2 5h4z" fill="#1a0f09"/><path d="M15 34v6M20 34v6M25 34v6" stroke="#1a0f09" stroke-width="1.6"/>'),
+ // hannya
+ sv('<path d="M11 14L9 2L17 10M29 14L31 2L23 10" fill="#e8d9b8" '+st+'/><path d="M8 20Q8 8 20 8Q32 8 32 20Q32 36 20 44Q8 36 8 20Z" fill="#f2ecd8" '+st+'/><ellipse cx="14" cy="22" rx="3.4" ry="2.4" fill="#f4b942"/><ellipse cx="26" cy="22" rx="3.4" ry="2.4" fill="#f4b942"/><path d="M9 17l9 3M31 17l-9 3" stroke="#1a0f09" stroke-width="2.2" stroke-linecap="round"/><path d="M12 32Q20 38 28 32Z" fill="#8a1f1a" '+st+'/><path d="M15 33v2.5M19 34v3M23 34v3M26 33v2.5" stroke="#f2ecd8" stroke-width="1.6"/>'),
+ // shuten-dōji
+ sv('<circle cx="20" cy="27" r="15" fill="#a52a3a" '+st+'/><path d="M4 24Q2 6 20 8Q38 6 36 24Q30 14 20 16Q10 14 4 24Z" fill="#e8e8f0" '+st+'/><path d="M10 13L12 1L18 10M22 10L28 1L30 13" fill="#fff8ec" '+st+'/><circle cx="20" cy="18" r="1.8" fill="#f4b942"/><path d="M10 21l7 3M30 21l-7 3" stroke="#1a0f09" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="26" r="2" fill="#f4e04a"/><circle cx="26" cy="26" r="2" fill="#f4e04a"/><path d="M12 34q8 4 16 0" fill="none" '+st+'/><path d="M14 34l2.5-6 2.5 6M21 34l2.5-6 2.5 6" fill="#fff" stroke="#1a0f09" stroke-width="1.5" stroke-linejoin="round"/>'),
+ // ry\u016b \u9f8d
+ sv('<path d="M5 30Q5 14 20 12Q35 14 35 30Q35 42 20 43Q5 42 5 30Z" fill="#2f9e8f" '+st+'/><path d="M12 15L9 4L17 11M28 15L31 4L23 11" fill="#f4d58a" '+st+'/><path d="M8 33Q0 33 1 40M32 33Q40 33 39 40" fill="none" stroke="#f4d58a" stroke-width="2" stroke-linecap="round"/><ellipse cx="14" cy="25" rx="3" ry="2.4" fill="#f4e04a"/><ellipse cx="26" cy="25" rx="3" ry="2.4" fill="#f4e04a"/><path d="M14 22.8v4.4M26 22.8v4.4" stroke="#1a0f09" stroke-width="1.3"/><circle cx="17" cy="35" r="1.1" fill="#1a0f09"/><circle cx="23" cy="35" r="1.1" fill="#1a0f09"/><path d="M12 39Q20 42 28 39" fill="none" stroke="#1a0f09" stroke-width="1.6"/><circle cx="20" cy="19" r="2.4" fill="#fff" '+st+'/>'),
+ // baku \u7372
+ sv('<circle cx="9" cy="13" r="5.5" fill="#b7a9c9" '+st+'/><circle cx="31" cy="13" r="5.5" fill="#b7a9c9" '+st+'/><ellipse cx="20" cy="22" rx="13" ry="14" fill="#b7a9c9" '+st+'/><path d="M20 26Q17 38 24 43Q29 44 28 38Q23 36 23 28Z" fill="#a898bd" '+st+'/><path d="M12 21q2.5 2 5 0M23 21q2.5 2 5 0" fill="none" stroke="#1a0f09" stroke-width="1.6" stroke-linecap="round"/><path d="M34 3l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#f4d58a"/>'),
+ // yamata-no-orochi \u516b\u5c90\u5927\u86c7
+ sv('<path d="M20 46V16M20 40Q10 36 9 17M20 40Q30 36 31 17" fill="none" stroke="#1a0f09" stroke-width="9" stroke-linecap="round"/><path d="M20 46V16M20 40Q10 36 9 17M20 40Q30 36 31 17" fill="none" stroke="#5a2f86" stroke-width="6" stroke-linecap="round"/><ellipse cx="9" cy="14" rx="6" ry="5" fill="#5a2f86" '+st+'/><ellipse cx="31" cy="14" rx="6" ry="5" fill="#5a2f86" '+st+'/><ellipse cx="20" cy="9" rx="7" ry="5.5" fill="#6d3a9e" '+st+'/><circle cx="7" cy="13" r="1.3" fill="#ff5050"/><circle cx="29" cy="13" r="1.3" fill="#ff5050"/><circle cx="17.5" cy="8" r="1.4" fill="#ff5050"/><circle cx="22.5" cy="8" r="1.4" fill="#ff5050"/>')
+];
+function spawn(){
+  if(document.hidden)return;
+  const rate=ps(),g=document.createElement("div");g.className="ghost";
+  g.style.setProperty("--t",(7+Math.random()*3)+"s");
+  const k=pick();g.innerHTML=YK[k];if(!S.seen.includes("y"+k))newY(k);disc("y"+k);if(YKD[k].m>=2)g.classList.add("glow");
+  $("stage").appendChild(g);setTimeout(()=>g.remove(),10000);
+  setTimeout(()=>{visit(k);const v=YKD[k].m*tipm(k)*(tapV()+ps()*.12);add(v);const r=$("stage").getBoundingClientRect(),b=g.getBoundingClientRect();pop("+"+fmt(v),b.left-r.left,b.top-r.top-8,YKD[k].m>=2?" rare":"")},3500)
+}
+setTimeout(function sl(){spawn();setTimeout(sl,spInt())},3000);
+
+// Tabs & render
+["t1","t2","t3","t4","t5"].forEach((id,i)=>$(id).onclick=()=>{tab=i+1;["t1","t2","t3","t4","t5"].forEach((x,j)=>$(x).classList.toggle("on",i===j));render()});
+function row(ic,n,j,d,cost,can,fn){
+  const r=document.createElement("div");r.className="row";
+  r.innerHTML='<div class="ic">'+ic+'</div><div class="tx"><b>'+n+'</b><i class="jp">'+j+'</i><span>'+d+'</span></div><button '+(can?"":"disabled")+'>'+(Array.isArray(cost)?lbl(cost):fmt(cost))+'</button>';
+  r.querySelector("button").onclick=fn;return r;
+}
+let sig="";
+function render(soft){
+  track();achk();fbUpd();wbUpd();const lp=$("lp");if(lp)lp.textContent="Esencia de esta etapa: "+fmt(S.run)+" · próxima Linterna a "+fmt(1e6*Math.pow(10,bg()/4));
+  $("pot").style.setProperty("--pc",POTS[S.pt].col);
+  $("t4").style.display=S.L>0?"":"none";$("t5").style.display=S.L>=1?"":"none";
+  $("shelf").innerHTML=TEAS.map((t,i)=>S.te[i]>0?'<span title="'+t.n+'" style="filter:hue-rotate('+t.h+'deg)">🫖</span>':"").join("");
+  $("ess").innerHTML=fmt(S.e)+"<small>esencia 霊気</small>";
+  $("ps").textContent=fmt(ps())+" /s · Linternas 提灯: "+(S.Ls?Lav()+"/":"")+S.L+" (×"+lm().toFixed(2)+")"+(S.sg?" · 金印 "+(S.sg-S.ss):"")+(bm()>1?" · ×2 "+Math.ceil((S.bo-Date.now())/60000)+" min":"")+(Date.now()<S.pb.u?" · おみくじ ×"+S.pb.m+" "+Math.ceil((S.pb.u-Date.now())/60000)+" min":"");
+  const key=tab+"|"+[S.g,S.u,S.te,S.pt,S.L,gain(),S.on,S.zn,S.sk,S.inc,S.Ls,S.sbt>0,S.pc,S.ga,S.sg,S.ss,S.sl].join()+"|"+[bq,S.pt<POTS.length-1&&S.e>=POTS[S.pt+1].c].join("");
+  if(soft&&key===sig){UP.forEach(f=>f());return}sig=key;
+  const L=$("list");L.innerHTML="";UP=[];if(tab!==3&&tab!==5)L.appendChild(qbar());
+  const mx=S.g.reduce((a,v,i)=>v>0?i:a,-1);
+  if(tab===1)GENS.forEach((g,i)=>L.appendChild(i>mx+2?document.createComment(""):i===mx+2?mys():(S.L<(g.l||0)||S.ga<(g.ga||0))?(i===mx+1?lock(g):document.createComment("")):brow(g.i,g.n+" ×"+S.g[i],g.j,"+"+fmt(g.p*pw())+" esencia/s",g.c,1.17,S.g[i],k=>{S.g[i]+=k})));
+  if(tab===2)UPS.forEach((u,i)=>L.appendChild(i>0&&!S.u[i-1]?(i===1||S.u[i-2]?mys():document.createComment("")):brow(u.i,u.n+" nv."+S.u[i],u.j,u.d,u.c,u.g,S.u[i],k=>{S.u[i]+=k})));
+  if(tab===2&&S.u[0]>0&&S.pt<POTS.length-1){const n=POTS[S.pt+1],lk=L.querySelector(".lock");L.insertBefore((S.L<(n.l||0))?lock(n):row("🫖",n.n,n.j,"Tu tetera produce ×1,5 de esencia"+(n.a?" · "+n.a:""),n.c,S.e>=n.c,()=>{if(S.e>=n.c){S.e-=n.c;S.pt++;render()}}),lk);if(!lk&&POTS[S.pt+2])L.appendChild(mys())}
+  if(tab===4)TEAS.forEach((t,i)=>L.appendChild((S.L>=t.l&&S.ga>=(t.ga||0))?brow("🍵",t.n+" nv."+S.te[i],t.j,"+"+Math.round(t.m*100)+"% producción total por nivel",t.c,2.3,S.te[i],k=>{S.te[i]+=k}):(t.ga?(t.ga===S.ga+1&&(S.ga>0||S.pc>=10)):(i===0||S.L>=TEAS[i-1].l))?lock(t):document.createComment("")));
+  if(tab===5)roomsTab(L);
+  if(tab===3){
+    const d=document.createElement("div");d.id="lant";d.style.display="block";
+    const gn=gain();
+    d.innerHTML='<div style="font-size:34px">🏮</div><b>Reinaugurar el café</b><i class="jp">再開店 · さいかいてん</i><div class="hint">Reinicia ayudantes y mejoras. Cada reinauguración da +5% de producción para siempre. Las Linternas abren yōkai, tés, ayudantes y teteras nuevos.</div>'+
+     (gn>=1?'<button>Reinaugurar y ganar '+gn+' 🏮</button>':'<div class="hint">Todavía no tienes esencia suficiente para la primera Linterna.</div>');
+    d.insertAdjacentHTML("beforeend",'<div class="hint" id="lp"></div>');L.appendChild(d);L.appendChild(gaCard());if(S.ga>0||S.sg>0)sealCards(L);
+    const b=d.querySelector("button");if(b)b.onclick=()=>{if(!b.dataset.a){b.dataset.a=1;b.textContent="Toca otra vez para confirmar";setTimeout(()=>{if(b.isConnected){delete b.dataset.a;b.textContent="Reinaugurar y ganar "+gn+" 🏮"}},4000);return}{const first=S.L===0;S=Object.assign(S0(),{L:S.L+gn,seen:S.seen,qd:S.qd,bo:S.bo,ac:S.ac,clk:S.clk,tq:S.tq,ev:S.ev,pc:S.pc+1,ot:S.ot,pb:S.pb,yb:S.yb,om:S.om,oc:S.oc,intro:S.intro,sbt:S.sbt,sbc:S.sbc,fr:S.fr,inc:S.inc,Ls:S.Ls,ga:S.ga,sg:S.sg,ss:S.ss,sl:S.sl,qh:S.qh,fn:S.fn,fc:S.fc,ft:S.ft,fh:S.fh,fu:S.fu,fx:S.fx,ib:S.ib,fs:S.fs});render();if(first)setTimeout(()=>toast("¡Se abre una sala nueva! La pestaña Tés お茶 te deja preparar distintos tés que multiplican tu producción. Cuantas más Linternas, más tés por descubrir."),200)}};
+  }
+}
+let last=performance.now();
+setInterval(()=>{const n=performance.now(),dt=(n-last)/1000,g=(Date.now()-S.t)/1000;last=n;if(g>5)offl(g);else add(ps()*dt);S.t=Date.now();render(true)},100);
+setInterval(()=>{try{localStorage.setItem("yc1",JSON.stringify(S))}catch(e){}},5000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)try{localStorage.setItem("yc1",JSON.stringify(S))}catch(e){}});
+// ---- Enciclopedia ----
+const YKT=[
+["Kappa","河童 · かっぱ","Duende de río con un plato de agua en la cabeza: si se derrama, pierde su fuerza. Adora los pepinos y es tan cortés que, si le haces una reverencia, te la devuelve."],
+["Kasa-obake","傘お化け · かさおばけ","Un paraguas de papel que cobra vida tras cien años de uso. Tiene un solo ojo, una lengua larga y salta a la pata coja sobre un geta, la sandalia de madera."],
+["Chōchin-obake","提灯お化け · ちょうちんおばけ","Un farolillo de papel convertido en yōkai. Es una de las apariciones más populares del folclore: boca enorme, lengua colgando y mucha guasa."],
+["Oni","鬼 · おに","Ogro de piel roja o azul, con cuernos y colmillos. En la fiesta de Setsubun se le espanta lanzando soja tostada y gritando «¡fuera los oni, dentro la fortuna!»."],
+["Hitodama","人魂 · ひとだま","Llama azulada que flota en la noche. Según la tradición, es el alma de un difunto que se ha separado del cuerpo."],
+["Tengu","天狗 · てんぐ","Espíritu de las montañas, de rostro rojo y nariz larga, con el gorrito negro de los ascetas yamabushi. Maestro de las artes marciales, orgulloso y travieso."],
+["Kitsune","狐 · きつね","Zorro mágico y longevo: cuantas más colas, más sabio. Es mensajero de Inari, el kami del arroz, y por eso sus santuarios están llenos de estatuas de zorros."],
+["Nekomata","猫又 · ねこまた","Gato que, tras vivir muchos años, desarrolla una segunda cola y poderes sobrenaturales. Dicen que camina sobre dos patas y hasta habla."],
+["Ittan-momen","一反木綿 · いったんもめん","Una tira de algodón blanco que surca el cielo de noche y se enrosca en quien se cruza con ella."],
+["Noppera-bō","のっぺらぼう","Un espíritu de rostro liso, sin ojos, nariz ni boca. Le encanta aparecer en los caminos para asustar a los viajeros."],
+["Nurarihyon","ぬらりひょん","Se dice que es el jefe de todos los yōkai: un anciano de cabeza alargada que entra en las casas como si fuera el dueño y se toma el té con toda calma."],
+["Kodama","木霊 · こだま","Espíritu de los árboles antiguos. Dicen que el eco en la montaña es su voz, y que talar un árbol donde vive trae mala fortuna."],
+["Rokurokubi","ろくろ首 · ろくろくび","Una mujer que de noche estira el cuello como una serpiente y asoma la cabeza por las ventanas. De día parece una persona cualquiera."],
+["Jorōgumo","絡新婦 · じょろうぐも","Una araña que, al cumplir cien años, adopta la forma de una mujer hermosa. Teje su tela en lugares apartados esperando a los viajeros."],
+["Zashiki-warashi","座敷童子 · ざしきわらし","El espíritu de un niño que habita casas antiguas. Se cree que trae prosperidad a la familia: si se marcha, la fortuna se va con él."],
+["Umibōzu","海坊主 · うみぼうず","Un gigante oscuro que emerge del mar en noches de calma. Cuentan que pide un cazo para inundar los barcos; la solución es dárselo sin fondo."],
+["Gashadokuro","餓者髁髅 · がしゃどくろ","Un esqueleto gigante formado por los huesos de quienes murieron de hambre en las batallas. Vaga de noche y se dice que se oye el castañeteo de sus dientes."],
+["Hannya","般若 · はんにゃ","La máscara del teatro Nō que representa los celos convertidos en demonio: cuernos, ojos dorados y una sonrisa afilada."],
+["Shuten-dōji","酒呑童子 · しゅてんどうじ","Legendario rey de los oni de la montaña Ōe, famoso por su afición al sake. Según el relato, lo venció el héroe Minamoto no Raikō."],
+["Ryū","龍 · りゅう","Dragón de agua y de lluvia, símbolo de poder y buena fortuna. En Japón suele tener un largo cuerpo de serpiente, cuernos y bigotes, y guarda una perla mágica."],
+["Baku","獲 · ばく","El devorador de sueños: una criatura con trompa de elefante y cuerpo de tapir que se alimenta de las pesadillas. Se le invoca al despertar de un mal sueño."],
+["Yamata-no-Orochi","八岐大蛇 · やまたのおろち","Serpiente de ocho cabezas y ocho colas que aterrorizaba a una aldea, hasta que el dios Susanoo la emborrachó con sake y la venció."]];
+const GT=["Bolitas de hollín que viven en casas viejas y oscuras. Aquí son tus ayudantes más humildes.","La rana (kaeru) trae suerte: su nombre suena como «volver», y se lleva de viaje para regresar sano a casa.","Farolillo de papel y bambú que ilumina posadas y tabernas. Aquí es el cocinero de la casa.","Mapache de leyenda: bromista, barrigón y capaz de transformarse con una hoja sobre la cabeza. Su estatua atrae la prosperidad a los negocios.","Zorro que domina la ceremonia del té. Cada gesto es preciso y silencioso. El maestro de té se llama chajin.","La mujer de las nieves: figura pálida de kimono blanco que aparece en las ventiscas. Aquí enfría el té y prepara dulces helados.","El dios dragón del mar, señor de las mareas, con un palacio bajo las olas.","Dios del viento, con un gran saco de aire a la espalda. Aquí abanica el té hasta dejarlo a la temperatura perfecta.","Dios del trueno, rodeado de tambores que golpea para crear tormentas. Aquí marca el ritmo en la cocina.","Dios de la luna en la mitología sintoísta y hermano de Amaterasu. Aquí infusiona el té bajo la luna llena.","Diosa del sol y antepasada mítica de la familia imperial. Cuando se ocultó en una cueva, el mundo quedó a oscuras. Aquí caldea todo el café con su luz.","Kami del arroz y de la prosperidad, venerado en miles de santuarios con zorros como mensajeros. Aquí cultiva hasta el último grano de arroz del café.","Dios impetuoso de las tormentas y el mar. Según el mito, emborrachó con sake a la serpiente de ocho cabezas para vencerla. Aquí sirve el sake de la casa.","Dios creador que, junto a Izanami, dio forma a las islas de Japón. Tras visitar el mundo de los muertos se purificó en un río. Aquí purifica el agua del té.","Diosa de la música, el agua y la elocuencia, una de las Siete Deidades de la Fortuna. Aquí toca el biwa para que el té sepa mejor.","Dios de los pescadores y de la buena suerte en los negocios, otra de las Siete Deidades de la Fortuna. Siempre lleva una caña y un pez dorado.","Deidad de la riqueza y las cosechas, con un mazo mágico y un saco de arroz. Aquí lleva las cuentas del café."];
+const UT=["La hoja de té (chaba) se cosecha en primavera; los primeros brotes, muy tiernos, dan el té más fino.","Las esteras de paja de arroz cubren el suelo de las casas tradicionales. Las salas se miden en tatamis: «una sala de seis tatamis».","Lámpara de papel con luz de vela o aceite que iluminaba las casas de la época Edo."];
+const TT=["El té verde de cada día: hojas enteras infusionadas en agua caliente. Es el más bebido en Japón.","Hoja cultivada a la sombra, molida a polvo fino y batida con un chasen de bambú. Es el té de la ceremonia.","Té verde tostado: color pardo, aroma ahumado y poca cafeína. Perfecto al atardecer.","«Rocío de jade»: se cultiva a la sombra semanas antes de la cosecha, lo que le da un sabor dulce y profundo. Uno de los más caros.","Té verde mezclado con arroz integral tostado, de aroma a cereal y sabor suave. Antes era el té de la gente humilde; hoy lo adoran todos.","Infusión de flores de cerezo en salazón, servida en bodas y celebraciones. Los pétalos se abren en el agua caliente como una pequeña primavera.","La hoja de sombra antes de molerla: de ella nace el matcha. Se cultiva cubierta con cañas para que salga tierna y dulce.","Té cubierto con telas unas dos semanas antes de la cosecha: queda a medio camino entre el sencha y el gyokuro, con dulzura y poca astringencia.","Té tostado en sartén de hierro en lugar de al vapor, típico de Kyūshū. Tiene un aroma suave a nuez y un sabor limpio.","El té negro japonés. Es poco habitual en Japón, pero de sabor suave y sin amargor, con notas de fruta madura.","En Japón, kobucha es una bebida caliente de alga kombu en polvo, salada y llena de umami. Nada que ver con el kombucha fermentado.","El «té nuevo»: la primera cosecha de la primavera, entre abril y mayo. Se espera cada año con ilusión por su frescura y dulzor.","Té de la región de Uji, cerca de Kioto, cuna del matcha y del gyokuro. Su fama se remonta a más de ocho siglos.","Té de Fukuoka, en Kyūshū, famoso por su gyokuro de sabor dulce e intenso, cultivado a la sombra.","Té de la zona de Sayama, al norte de Tokio, conocido por su sabor intenso y su aroma tostado."];
+const PT=["Tetera de barro con asa lateral, pensada para el sencha. Un colador interior retiene las hojas.","Hervidor de hierro fundido para calentar el agua. La leyenda dice que el hierro la suaviza.","Porcelana de esmalte verde jade, valorada por su elegancia serena.","Las teteras de plata se usan para hervir agua: algunos aseguran que la vuelve más dulce.","Una pieza de lujo digna de un señor feudal: el oro se asocia con la riqueza y las ofrendas.","El jade, la piedra de los emperadores, simboliza la pureza: su verde translúcido da una tetera de gran belleza.","Laca negra y roja de la península de Noto, trabajada capa a capa durante meses por artesanos de Wajima.","Reservada a la casa imperial: la etiqueta 御用達 distingue a los proveedores de la corte."];
+const CT=[["Esencia","霊気 · れいき","La energía sutil de los espíritus. Los clientes la dejan como pago y sirve para mejorar tu casa de té."],["Casa de té","茶屋 · ちゃや","Local tradicional donde se sirve té y dulces a los viajeros, a menudo junto a templos y caminos."],["Yūgen","幽玄 · ゆうげん","Belleza profunda y misteriosa, que se intuye más que se ve: la luz entre la niebla, lo que queda por descubrir."],["Linterna y reinauguración","提灯 · 再開店","Cada reinauguración aumenta tu producción un 5% y enciende nuevas linternas, que abren yōkai, tés, ayudantes y teteras."],["Ceremonia del té","茶の湯 · ちゃのゆ","Ritual de preparar y servir té con atención a cada gesto. Su espíritu es la armonía, el respeto, la pureza y la serenidad."],
+["Omikuji","御神籤 · おみくじ","Los omikuji son papelitos de la fortuna, desde 大吉 (gran suerte) hasta 大凶 (gran desgracia): si sale mala suerte, se ata a una rama del santuario para dejarla allí."],
+["Gran Apertura y sellos","大開店 · だいかいてん","Cuando todos los espíritus han pasado por la casa de té, esta se reabre desde sus cimientos: una gran inauguración. Se pierde casi todo, pero cada apertura deja sellos dorados, la marca del éxito del café, que se quedan para siempre."],
+["Plantación de té","茶畑 · ちゃばたけ","En Japón el té se cultiva en hileras ordenadas de arbustos de Camellia sinensis, que se cosechan sobre todo en primavera (el «té nuevo» o shincha). Algunos cultivos se cubren con telas para que salgan más dulces."]];
+// ---- Yokai: probabilidad, propina y atracción ----
+// w = peso de aparición · m = propina (multiplicador) · ok = condición que lo atrae
+const YKD=[
+ {w:30,m:.5,ok:()=>1},{w:24,m:.6,ok:()=>1},{w:20,m:.8,ok:()=>1},
+ {w:8,m:3,l:1,ok:()=>S.pt>=1},{w:12,m:1.2,l:1,ok:()=>S.u[2]>=1},{w:4,m:8,l:2,ok:()=>S.u[1]>=3},{w:2,m:30,l:3,ok:()=>S.pt>=3},
+ {w:14,m:1,l:1,ok:()=>S.g[2]>=10},{w:10,m:1.5,ok:()=>S.te[0]>=1},{w:6,m:2.5,l:2,ok:()=>S.u[2]>=2},{w:1.5,m:60,l:6,ok:()=>1},
+ {w:10,m:1.2,l:2,ok:()=>1},{w:6,m:3,l:4,ok:()=>1},{w:4,m:5,l:5,ok:()=>1},{w:1,m:40,l:5,ok:()=>1},{w:4,m:8,l:7,ok:()=>1},{w:3,m:12,l:9,ok:()=>1},{w:2,m:25,l:10,ok:()=>1},{w:1,m:80,l:13,ok:()=>1},
+ {w:1,m:120,ga:1,ok:()=>1},{w:.8,m:200,ga:2,ok:()=>1},{w:.5,m:350,ga:3,ok:()=>1}];
+const YKN=["","","","Lo atrae una tetera de hierro (tetsubin)","Lo atrae el Andon de papel","Lo atrae el Tatami nuevo nv.3","Lo atrae la tetera de plata","Lo atraen 10 Chōchin cocineros","Lo atrae el té Sencha","Lo atrae el Andon de papel nv.2","","","","","","","","",""];
+const att=()=>S.u[1]+S.u[2]+S.pt+S.te.reduce((a,b)=>a+b,0);
+// requisitos: linternas (YL) y reinauguraciones (YR) por yōkai
+const YL=[0,0,0,2,2,4,6,3,0,6,14,5,9,13,16,22,30,40,55,5,10,15],YR=[0,0,0,1,1,2,3,1,2,3,8,4,5,6,8,10,12,15,20,3,6,10];
+YKD.forEach((y,i)=>{y.l=YL[i];y.r=YR[i]});
+const ya=y=>S.L>=(y.l||0)&&S.pc>=(y.r||0)&&S.ga>=(y.ga||0)&&y.ok();
+const yhint=i=>{const d=YKD[i],a=[];if(!d.ok()&&YKN[i])a.push(YKN[i]);if(S.L<(d.l||0))a.push("Se abre con "+d.l+" 🏮");if(S.pc<(d.r||0))a.push("Requiere "+d.r+" reinauguraciones");if(S.ga<(d.ga||0))a.push("Requiere Gran Apertura "+d.ga);return a.join(" · ")};
+const yw=()=>YKD.map((y,i)=>ya(y)?y.w*fwt(y,i)*(y.m>=1?1+.15*Math.min(att(),20):1)*(y.m>=2&&Date.now()<S.yb?3:1):0);
+function pick(){const a=yw();let r=Math.random()*a.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){if((r-=a[i])<0)return i}return 0}
+const yinfo=i=>{const a=yw(),t=a.reduce((x,y)=>x+y,0),d=YKD[i];return '<em style="display:block;margin-top:3px;font-size:12.5px;color:var(--accent);font-style:normal;font-weight:700">Propina: ~'+fmt(d.m*tipm(i)*(tapV()+ps()*.12))+' · '+(ya(d)?"Aparece: "+(a[i]/t*100).toFixed(a[i]/t<.1?1:0)+"%":yhint(i))+'</em>'+finfo(i)};
+function disc(k){if(!S.seen.includes(k))S.seen.push(k)}
+function track(){GENS.forEach((_,i)=>S.g[i]>0&&disc("g"+i));UPS.forEach((_,i)=>S.u[i]>0&&disc("u"+i));TEAS.forEach((t,i)=>S.L>=t.l&&disc("t"+i));POTS.forEach((_,i)=>S.pt>=i&&disc("p"+i));["c0","c1","c2"].forEach(disc);if(S.L>0){disc("c3");disc("c4")}if(S.om>0)disc("c5");if(S.ga>0)disc("c6");if(S.fx>0)disc("c7")}
+function fillEnc(){
+ const sec=[["Yōkai 妖怪",YKT.map((y,i)=>[YK[i],y[0],y[1],y[2],"y"+i,yinfo(i)])],["Ayudantes 手伝い",GENS.map((g,i)=>[g.i,g.n,g.j,GT[i],"g"+i])],["Mejoras 強化",UPS.map((u,i)=>[u.i,u.n,u.j,UT[i],"u"+i])],["Tés お茶",TEAS.map((t,i)=>["🍵",t.n,t.j,TT[i],"t"+i])],["Teteras 急須",POTS.map((p,i)=>["🫖",p.n,p.j,PT[i],"p"+i])],["Conceptos 用語",CT.map((c,i)=>["📜",c[0],c[1],c[2],"c"+i])]];
+ let h="",tot=0,got=0;
+ sec.forEach(s=>{h+="<h3>"+s[0]+"</h3>";s[1].forEach(e=>{tot++;const ok=S.seen.includes(e[4]);if(ok)got++;h+=ok?'<div class="row en"><div class="ic">'+e[0]+'</div><div class="tx"><b>'+e[1]+'</b><i class="jp">'+e[2]+'</i><span data-nt>'+e[3]+'</span>'+(e[5]||"")+'</div></div>':'<div class="row en lock"><div class="ic">？</div><div class="tx"><b>？？？</b><i class="jp">影 · かげ</i><span>Aún no lo has descubierto.</span></div></div>'})});
+ $("encb").innerHTML=h;$("ecnt").textContent=got+" / "+tot}
+$("be").onclick=openMenu;
+$("ec").onclick=()=>{$("enc").hidden=true};
+// ---- Música (escala miyako-bushi, sintetizada) ----
+let AC,MG,pl=false,mt,mOn=true,ix=7;
+try{mOn=localStorage.getItem("yc1m")!=="0"}catch(e){}
+const SEM=[-12,-11,-7,-5,-4,0,1,5,7,8,12,13,17,19,20],fq=s=>293.66*Math.pow(2,s/12);
+let tt;function toast(m){const e=$("toast");e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},7000)}
+let ms=0,ph=[],nb;
+const KB={},NB=()=>nb||(nb=(()=>{const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})());
+function initAudio(){AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);MG=AC.createGain();MG.gain.value=.5;MG.connect(cp);
+ const cv=AC.createConvolver(),n=AC.sampleRate*2.4|0,ir=AC.createBuffer(2,n,AC.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}
+ cv.buffer=ir;const wet=AC.createGain();wet.gain.value=.38;MG.connect(cv);cv.connect(wet);wet.connect(cp);
+ [73.42,110,146.83].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.frequency.value=f;g.gain.value=.025;l.frequency.value=.07+i*.03;lg.gain.value=.015;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(MG);o.start();l.start()})}
+// cuerda pulsada (Karplus-Strong): suena a koto/shamisen
+function ks(f){const k=Math.round(f);if(KB[k])return KB[k];const sr=AC.sampleRate,N=Math.floor(sr/f),len=sr*3|0,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
+ for(let i=0;i<N;i++)d[i]=Math.random()*2-1;for(let i=1;i<N;i++)d[i]=.6*d[i]+.4*d[i-1];
+ for(let i=N;i<len;i++)d[i]=.9965*.5*(d[i-N]+d[i-N+1]);return KB[k]={b,r:f*N/sr}}
+function pluck(f,v){const k=ks(f),s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();s.buffer=k.b;s.playbackRate.value=k.r;fl.type="lowpass";fl.frequency.value=3200;g.gain.value=v*2;s.connect(fl);fl.connect(g);g.connect(MG);s.start()}
+// shakuhachi: tono con vibrato y soplido
+function flute(f,dur){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain(),n=AC.createBufferSource(),bp=AC.createBiquadFilter(),ng=AC.createGain();
+ o.frequency.value=f;l.frequency.value=5;lg.gain.value=f*.006;l.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.5);g.gain.setValueAtTime(.07,t+dur-.7);g.gain.linearRampToValueAtTime(0,t+dur);
+ n.buffer=NB();n.loop=true;bp.type="bandpass";bp.frequency.value=f*2;bp.Q.value=2;ng.gain.value=.4;n.connect(bp);bp.connect(ng);ng.connect(g);o.connect(g);g.connect(MG);
+ [o,l,n].forEach(x=>{x.start(t);x.stop(t+dur)})}
+// campana de templo (rin) y tambor taiko suave
+function bell(f){const t=AC.currentTime;[[1,.05],[2.76,.025],[5.4,.012]].forEach(p=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*p[0];g.gain.setValueAtTime(p[1],t);g.gain.exponentialRampToValueAtTime(.0005,t+4);o.connect(g);g.connect(MG);o.start(t);o.stop(t+4.1)})}
+function taiko(){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.25);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.8)}
+// frase de 8 pasos que se repite dos veces y luego se renueva
+function mkPh(){let i=ix;ph=[];for(let k=0;k<8;k++)ph.push(Math.random()<.3?-1:(i=Math.max(2,Math.min(14,i+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]))));ph[0]=[5,8,10][Math.floor(Math.random()*3)];ix=ph[0]}
+function mNext(){if(!mOn)return;const s=ms%8;if(ms%16===0)mkPh();
+ if(ph[s]>=0)pluck(fq(SEM[ph[s]]),s===0?.24:.17);
+ if(s===0)pluck(fq(ms%32<16?-24:-17),.22);
+ if(ms%16===4)flute(fq(SEM[10+Math.floor(Math.random()*5)]),4.2);
+ if(ms%48===24)bell(880);
+ if(ms%32===0)taiko();
+ ms++;mt=setTimeout(mNext,400)}
+function startMusic(){if(!mOn)return;if(!AC)initAudio();AC.resume();MG.gain.setTargetAtTime(.5,AC.currentTime,.3);if(!pl){pl=true;mNext()}}
+function setM(v){mOn=v;try{localStorage.setItem("yc1m",v?"1":"0")}catch(e){}$("bm").classList.toggle("off",!v);if(v)startMusic();else{pl=false;clearTimeout(mt);if(AC)MG.gain.setTargetAtTime(0,AC.currentTime,.2)}}
+function tapSnd(){if(!AC||!pl)return;pluck(fq(SEM[8+Math.floor(Math.random()*7)]),.11)}
+$("bm").onclick=e=>{e.stopPropagation();setM(!mOn)};
+$("bm").classList.toggle("off",!mOn);
+// ---- Producción offline: 20 % de la producción mientras estás fuera (el boost cuenta doble) ----
+function offl(sec){if(sec<5||ps()<=0)return;const bs=Math.min(sec,Math.max(0,(S.bo-S.t)/1000)),o=ps()/bm()/pbm()/fp()/zm()/ibm()*(sec+bs)*.2;add(o);if(sec>=28800)setTimeout(()=>ach("bk"),600);if(sec>=30){const m=Math.floor(sec/60);setTimeout(()=>toast("Has estado fuera "+(m>=60?Math.floor(m/60)+" h ":"")+m%60+" min. El café produjo "+fmt(o)+" de esencia (20% de la producción)."),300)}}
+// ---- Logros ocultos (+1% de producción cada uno) ----
+const ACH=[
+{id:"tn",n:"Fiesta de tanukis",j:"狸祭 · たぬきまつり",d:"Ten 100 tanukis sin reinaugurar.",f:()=>S.g[3]>=100},
+{id:"ck",n:"Mil toques",j:"千回 · せんかい",d:"Mil toques a la tetera.",f:()=>S.clk>=1000},
+{id:"qz",n:"Buen alumno",j:"優等生 · ゆうとうせい",d:"Supera un test de japonés.",f:()=>S.tq>=1},
+{id:"en",n:"Curioso",j:"好奇心 · こうきしん",d:"Consulta la enciclopedia.",f:()=>S.ev>=1},
+{id:"l1",n:"Primera luz",j:"初灯 · はつあかり",d:"Reinaugura el café por primera vez.",f:()=>S.pc>=1},
+{id:"l5",n:"Casa de linternas",j:"灯籠 · とうろう",d:"Reinaugura el café 5 veces.",f:()=>S.pc>=5},
+{id:"kt",n:"Visita de Inari",j:"稲荷 · いなり",d:"Recibe a un kitsune.",f:()=>S.seen.includes("y6")},
+{id:"yk",n:"Desfile de espíritus",j:"百鬼夜行 · ひゃっきやぎょう",d:"Recibe a todos los yōkai.",f:()=>YKD.every((_,i)=>S.seen.includes("y"+i))},
+{id:"gd",n:"Reflejo dorado",j:"黄金 · おうごん",d:"Consigue la tetera de oro.",f:()=>S.pt>=4},
+{id:"tt",n:"Maestro del té",j:"茶人 · ちゃじん",d:"Prepara todos los tés a la vez.",f:()=>S.te.every(x=>x>0)},
+{id:"kr",n:"Coro de ranas",j:"蛙の合唱 · かえるのがっしょう",d:"Ten 50 ranas camareras.",f:()=>S.g[1]>=50},
+{id:"nt",n:"Noctámbulo",j:"夜更かし · よふかし",d:"Juega de madrugada.",f:()=>{const h=new Date().getHours();return h>=2&&h<5}},
+{id:"bk",n:"Regreso a casa",j:"里帰り · さとがえり",d:"Vuelve tras 8 horas fuera."},
+{id:"pf",n:"Sensei",j:"先生 · せんせい",d:"Saca 5 de 5 en el test."},
+{id:"ag",n:"Casa llena",j:"総出 · そうで",d:"Ten todos los ayudantes a la vez.",f:()=>S.g.every(v=>v>0)},
+{id:"c2",n:"Manos de maestro",j:"名人 · めいじん",d:"Diez mil toques a la tetera.",f:()=>S.clk>=10000},
+{id:"p2",n:"Camino iluminado",j:"灯の道 · ひのみち",d:"Reinaugura el café 10 veces.",f:()=>S.pc>=10},
+{id:"nu",n:"El jefe en casa",j:"総大将 · そうだいしょう",d:"Recibe a Nurarihyon.",f:()=>S.seen.includes("y10")},
+{id:"np",n:"Un buen susto",j:"驚き · おどろき",d:"Recibe a un Noppera-bō.",f:()=>S.seen.includes("y9")},
+{id:"ss",n:"Casa de hollín",j:"煤だらけ · すすだらけ",d:"Ten 100 susuwatari.",f:()=>S.g[0]>=100},
+{id:"rj",n:"Cocina de tormentas",j:"雷鳴 · らいめい",d:"Contrata a Raijin.",f:()=>S.g[8]>=1},
+{id:"am",n:"Amanecer en el café",j:"夜明け · よあけ",d:"Contrata a Amaterasu.",f:()=>S.g[10]>=1},
+{id:"sm",n:"Mar de esencia",j:"霊気の海 · れいきのうみ",d:"Gana 10B de esencia en una etapa.",f:()=>S.run>=1e10},
+{id:"q5",n:"Estudiante constante",j:"勤勉 · きんべん",d:"Supera 5 pruebas de Saber y poder.",f:()=>S.tq>=5},
+{id:"om",n:"Primer deseo",j:"願い事 · ねがいごと",d:"Saca tu primer omikuji.",f:()=>S.om>=1},
+{id:"dk",n:"Bendecido",j:"大吉 · だいきち",d:"Saca una gran fortuna."},
+{id:"sh",n:"Rey de los oni",j:"鬼の王 · おにのおう",d:"Recibe a Shuten-dōji.",f:()=>S.seen.includes("y18")},
+{id:"zw",n:"Casa bendita",j:"福の神 · ふくのかみ",d:"Recibe a un Zashiki-warashi.",f:()=>S.seen.includes("y14")},
+{id:"l2",n:"Mar de linternas",j:"灯籠流し · とうろうながし",d:"Reúne 25 Linternas.",f:()=>S.L>=25},
+{id:"bn",n:"Baño de espíritus",j:"霊の湯 · れいのゆ",d:"Activa un baño de espíritus en el onsen."},
+{id:"zz",n:"Mente en calma",j:"禅 · ぜん",d:"Llena tu jardín zen de armonía.",f:()=>S.zn>0&&zh()>=99},
+{id:"sw",n:"Maestro sakero",j:"杜氏 · とうじ",d:"Recoge tu primera tanda de sake."},
+{id:"bf",n:"Mejores amigos",j:"親友 · しんゆう",d:"Alcanza el nivel 5 de amistad con un yōkai.",f:()=>Object.values(S.fr).some(v=>v>=400)},
+{id:"g1",n:"Gran Apertura",j:"大開店 · だいかいてん",d:"Realiza tu primera Gran Apertura.",f:()=>S.ga>=1},
+{id:"g3",n:"Maestro de eras",j:"時代 · じだい",d:"Realiza 3 Grandes Aperturas.",f:()=>S.ga>=3},
+{id:"sg",n:"Sello dorado",j:"金印 · きんいん",d:"Reúne 25 sellos dorados en total.",f:()=>S.sg>=25},
+{id:"f1",n:"Primera cosecha",j:"初収穫 · はつしゅうかく",d:"Recoge tus primeras hojas de té.",f:()=>S.fx>=1},
+{id:"f5",n:"Manos de recolectora",j:"茶摘み · ちゃつみ",d:"Cosecha 5000 hojas en total.",f:()=>S.fx>=5000},
+{id:"fp",n:"Gran terrateniente",j:"大地主 · おおじぬし",d:"Ten las 12 parcelas de la plantación.",f:()=>S.fn>=12}];
+function ach(id){if(S.ac.includes(id))return;const a=ACH.find(x=>x.id===id);S.ac.push(id);toast("🏆 Logro desbloqueado: "+a.n+" (+1%)")}
+function achk(){ACH.forEach(a=>{if(a.f&&!S.ac.includes(a.id)&&a.f())ach(a.id)})}
+function openAch(){panel("Logros"+JP("実績 · じっせき"));$("encb").innerHTML=ACH.map(a=>S.ac.includes(a.id)?'<div class="row en"><div class="ic">🏆</div><div class="tx"><b>'+a.n+'</b><i class="jp">'+a.j+'</i><span>'+a.d+' · +1%</span></div></div>':'<div class="row en lock"><div class="ic">？</div><div class="tx"><b>？？？</b><i class="jp">秘密 · ひみつ</i><span>Logro oculto</span></div></div>').join("")+mb("qb","Volver al menú");$("qb").onclick=openMenu}
+// ---- Idiomas: es / en / fr / it (el japonés se mantiene siempre) ----
+const LI=["es","en","fr","it"],LN={es:"Español",en:"English",fr:"Français",it:"Italiano"};
+let LG="es",TX=[];
+try{LG=localStorage.getItem("yc1l")||({en:"en",fr:"fr",it:"it"})[(navigator.language||"es").slice(0,2)]||"es"}catch(e){}
+// [español, inglés, francés, italiano]; las frases largas se sustituyen primero
+const TR=[
+['esencia','essence','essence','essenza'],['Esencia','Essence','Essence','Essenza'],
+['Ayudantes','Helpers','Aides','Aiutanti'],['Mejoras','Upgrades','Améliorations','Potenziamenti'],['Teteras','Teapots','Théières','Teiere'],['Linternas','Lanterns','Lanternes','Lanterne'],
+['Menú','Menu','Menu','Menu'],['Enciclopedia','Encyclopedia','Encyclopédie','Enciclopedia'],['Saber y poder','Wisdom & Power','Savoir et pouvoir','Sapere e potere'],
+['La casa de té al final del camino','The teahouse at the end of the road','La maison de thé au bout du chemin','La casa da tè in fondo alla strada'],
+['Al final de un sendero de farolillos, donde la niebla toca el bosque, hay una vieja casa de té que solo abre de noche. Lleva años sin dueño… hasta hoy.','At the end of a path of lanterns, where the mist meets the forest, stands an old teahouse that only opens at night. It has had no owner for years… until today.','Au bout d’un sentier de lanternes, là où la brume rejoint la forêt, se dresse une vieille maison de thé qui n’ouvre que la nuit. Elle n’a plus de maître depuis des années… jusqu’à aujourd’hui.','In fondo a un sentiero di lanterne, dove la nebbia tocca il bosco, sorge una vecchia casa da tè che apre solo di notte. Da anni non ha padrone… fino a oggi.'],
+['Los visitantes de la noche','Visitors of the night','Les visiteurs de la nuit','I visitatori della notte'],
+['Los yōkai, los espíritus del folclore japonés, no resisten el aroma del té. Kappa, tengu, kitsune… pasan junto a tu tetera y te dejan propina en esencia (霊気). Los más poderosos solo vienen si tu casa los atrae.','The yōkai, spirits of Japanese folklore, can’t resist the aroma of tea. Kappa, tengu, kitsune… pass by your teapot and leave you a tip in essence (霊気). The most powerful only come if your house attracts them.','Les yōkai, esprits du folklore japonais, ne résistent pas à l’arôme du thé. Kappa, tengu, kitsune… passent devant ta théière et te laissent un pourboire en essence (霊気). Les plus puissants ne viennent que si ta maison les attire.','Gli yōkai, spiriti del folclore giapponese, non resistono al profumo del tè. Kappa, tengu, kitsune… passano accanto alla tua teiera e lasciano una mancia in essenza (霊気). I più potenti arrivano solo se la tua casa li attira.'],
+['Tu casa, tus ayudantes','Your house, your helpers','Ta maison, tes aides','La tua casa, i tuoi aiutanti'],
+['Toca la tetera para servir té y contrata ayudantes que trabajen por ti, incluso mientras duermes. Cuando todo prospere, reinaugura el café: una linterna nueva ilumina el camino. Yūgen es la belleza que se intuye entre la niebla: descubre qué hay más allá.','Tap the teapot to serve tea and hire helpers who work for you, even while you sleep. When all is thriving, reopen the café: a new lantern lights the way. Yūgen is the beauty glimpsed through the mist: discover what lies beyond.','Touche la théière pour servir le thé et engage des aides qui travaillent pour toi, même quand tu dors. Quand tout prospère, rouvre le café : une nouvelle lanterne éclaire le chemin. Le yūgen est la beauté qu’on devine dans la brume : découvre ce qu’il y a au-delà.','Tocca la teiera per servire il tè e assumi aiutanti che lavorano per te, anche mentre dormi. Quando tutto prospera, riapri il caffè: una nuova lanterna illumina il cammino. Lo yūgen è la bellezza che si intuisce nella nebbia: scopri cosa c’è oltre.'],
+['Abrir la casa de té','Open the teahouse','Ouvrir la maison de thé','Apri la casa da tè'],['Saltar','Skip','Passer','Salta'],['Reinicio total','Full reset','Réinitialisation totale','Reset totale'],['Logros','Achievements','Succès','Obiettivi'],['Idioma','Language','Langue','Lingua'],
+['Ya hecho hoy. Vuelve mañana.','Done today. Come back tomorrow.','Déjà fait aujourd’hui. Reviens demain.','Già fatto oggi. Torna domani.'],
+['Disponible hoy: 3 aciertos de 5 = ×2 durante 1 h','Available today: 3 of 5 correct = ×2 for 1 h','Disponible aujourd’hui : 3 bonnes réponses sur 5 = ×2 pendant 1 h','Disponibile oggi: 3 risposte esatte su 5 = ×2 per 1 h'],
+[' · Boost activo: ',' · Boost active: ',' · Boost actif : ',' · Boost attivo: '],
+['Ya has hecho el test de hoy','You’ve already taken today’s quiz','Tu as déjà fait le quiz du jour','Hai già fatto il quiz di oggi'],
+['Vuelve mañana para un nuevo intento.','Come back tomorrow for another try.','Reviens demain pour un nouvel essai.','Torna domani per un nuovo tentativo.'],
+['Volver al menú','Back to menu','Retour au menu','Torna al menu'],
+['5 preguntas de idioma y cultura','5 questions on language and culture','5 questions de langue et de culture','5 domande di lingua e cultura'],
+['Con 3 aciertos, tu producción se multiplica ×2 durante 1 hora. Solo puedes intentarlo una vez al día.','Get 3 right and your production doubles (×2) for 1 hour. You can only try once a day.','Avec 3 bonnes réponses, ta production est multipliée par 2 pendant 1 heure. Un seul essai par jour.','Con 3 risposte esatte la produzione raddoppia (×2) per 1 ora. Puoi provare una sola volta al giorno.'],
+['Empezar','Start','Commencer','Inizia'],['¡Correcto! ','Correct! ','Correct ! ','Esatto! '],['Casi. ','Not quite. ','Presque. ','Quasi. '],['Siguiente','Next','Suivant','Avanti'],['Ver resultado','See result','Voir le résultat','Vedi risultato'],
+['¡Aprobado! Producción ×2 durante 1 hora.','Passed! Production ×2 for 1 hour.','Réussi ! Production ×2 pendant 1 heure.','Superato! Produzione ×2 per 1 ora.'],
+['Hoy no ha sido suficiente (hacen falta 3). Vuelve mañana.','Not enough today (3 needed). Come back tomorrow.','Pas assez aujourd’hui (il en faut 3). Reviens demain.','Oggi non basta (ne servono 3). Torna domani.'],
+['Cerrar','Close','Fermer','Chiudi'],['Cancelar','Cancel','Annuler','Annulla'],
+['¿Seguro que quieres borrar todo?','Are you sure you want to erase everything?','Veux-tu vraiment tout effacer ?','Vuoi davvero cancellare tutto?'],
+['Se perderán esencia, ayudantes, Linternas, teteras, logros, enciclopedia y el boost. No se puede deshacer.','You’ll lose essence, helpers, lanterns, teapots, achievements, encyclopedia and the boost. This can’t be undone.','Tu perdras l’essence, les aides, les lanternes, les théières, les succès, l’encyclopédie et le boost. Irréversible.','Perderai essenza, aiutanti, lanterne, teiere, obiettivi, enciclopedia e boost. Non si può annullare.'],
+['Sí, borrar todo','Yes, erase everything','Oui, tout effacer','Sì, cancella tutto'],['El café vuelve a empezar.','The café starts over.','Le café repart de zéro.','Il caffè ricomincia.'],
+['+1 esencia por toque','+1 essence per tap','+1 essence par toucher','+1 essenza per tocco'],
+['Ayudantes +10% · nv.3 atrae a los tengu','Helpers +10% · lv.3 attracts tengu','Aides +10 % · niv.3 attire les tengu','Aiutanti +10% · liv.3 attira i tengu'],
+['Producción total +25% · atrae a los hitodama','Total production +25% · attracts hitodama','Production totale +25 % · attire les hitodama','Produzione totale +25% · attira gli hitodama'],
+['Tu tetera produce ×1,5 de esencia','Your teapot makes ×1.5 essence','Ta théière produit ×1,5 d’essence','La tua teiera produce ×1,5 di essenza'],
+[' · atrae a los oni',' · attracts oni',' · attire les oni',' · attira gli oni'],[' · atrae a los kitsune',' · attracts kitsune',' · attire les kitsune',' · attira i kitsune'],
+['% producción total por nivel','% total production per level','% de production totale par niveau','% di produzione totale per livello'],
+[' nv.',' lv.',' niv.',' liv.'],['Se abre con ','Unlocks with ','S’ouvre avec ','Si apre con '],
+['Algo se mueve entre las sombras…','Something stirs in the shadows…','Quelque chose bouge dans l’ombre…','Qualcosa si muove nell’ombra…'],
+['Reinaugurar el café','Reopen the café','Rouvrir le café','Riapri il caffè'],
+['Reinicia ayudantes y mejoras. Cada reinauguración da +5% de producción para siempre. Las Linternas abren yōkai, tés, ayudantes y teteras nuevos.','Resets helpers and upgrades. Each reopening gives +5% production forever. Lanterns unlock new yōkai, teas, helpers and teapots.','Réinitialise aides et améliorations. Chaque réouverture donne +5 % de production pour toujours. Les lanternes débloquent de nouveaux yōkai, thés, aides et théières.','Azzera aiutanti e potenziamenti. Ogni riapertura dà +5% di produzione per sempre. Le lanterne sbloccano nuovi yōkai, tè, aiutanti e teiere.'],
+['Todavía no tienes esencia suficiente para la primera Linterna.','You don’t have enough essence yet for your first lantern.','Tu n’as pas encore assez d’essence pour ta première lanterne.','Non hai ancora abbastanza essenza per la prima lanterna.'],
+['Reinaugurar y ganar ','Reopen and earn ','Rouvrir et gagner ','Riapri e guadagna '],
+['Cuanto más esperes, más Linternas: la siguiente a ','The longer you wait, the more lanterns: the next at ','Plus tu attends, plus de lanternes : la prochaine à ','Più aspetti, più lanterne: la prossima a '],
+[' de esencia (20% de la producción).',' essence (20% of production).',' d’essence (20 % de la production).',' di essenza (20% della produzione).'],
+[' de esencia.',' essence.',' d’essence.',' di essenza.'],
+['Toca otra vez para confirmar','Tap again to confirm','Touche encore pour confirmer','Tocca di nuovo per confermare'],
+['Esencia de esta etapa: ','Essence this run: ','Essence de cette étape : ','Essenza di questa fase: '],[' · próxima Linterna a ',' · next lantern at ',' · prochaine lanterne à ',' · prossima lanterna a '],
+['¡Se abre una sala nueva! La pestaña Tés お茶 te deja preparar distintos tés que multiplican tu producción. Cuantas más Linternas, más tés por descubrir.','A new room opens! The Teas お茶 tab lets you brew different teas that multiply your production. The more lanterns, the more teas to discover.','Une nouvelle salle s’ouvre ! L’onglet Thés お茶 te permet de préparer différents thés qui multiplient ta production. Plus tu as de lanternes, plus il y a de thés à découvrir.','Si apre una nuova sala! La scheda Tè お茶 ti lascia preparare tè diversi che moltiplicano la produzione. Più lanterne hai, più tè da scoprire.'],
+['Has estado fuera ','You were away ','Tu étais absent ','Sei stato via '],[' min. El café produjo ',' min. The café made ',' min. Le café a produit ',' min. Il caffè ha prodotto '],
+['¡Nuevo yōkai en el café: ','New yōkai at the café: ','Nouveau yōkai au café : ','Nuovo yōkai al caffè: '],['! Mira la enciclopedia.','! Check the encyclopedia.',' ! Consulte l’encyclopédie.','! Guarda l’enciclopedia.'],
+['Tés','Teas','Thés','Tè'],['Conceptos','Concepts','Concepts','Concetti'],['Aún no lo has descubierto.','Not discovered yet.','Pas encore découvert.','Non ancora scoperto.'],
+['Propina: ~','Tip: ~','Pourboire : ~','Mancia: ~'],[' · Aparece: ',' · Appears: ',' · Apparaît : ',' · Appare: '],
+['Lo atrae una tetera de hierro (tetsubin)','Attracted by an iron kettle (tetsubin)','Attiré par une bouilloire en fonte (tetsubin)','Lo attira un bollitore di ferro (tetsubin)'],['Lo atrae el Andon de papel','Attracted by the paper andon','Attiré par l’andon en papier','Lo attira l’andon di carta'],['Lo atrae el Tatami nuevo nv.3','Attracted by the new tatami lv.3','Attiré par le nouveau tatami niv.3','Lo attira il nuovo tatami liv.3'],['Lo atrae la tetera de plata','Attracted by the silver teapot','Attiré par la théière en argent','Lo attira la teiera d’argento'],
+['Lo atraen 10 Chōchin cocineros','Attracted by 10 Chōchin cooks','Attiré par 10 Chōchin cuisiniers','Lo attirano 10 Chōchin cuochi'],['Lo atrae el Andon de papel nv.2','Attracted by the paper andon lv.2','Attiré par l’andon en papier niv.2','Lo attira l’andon di carta liv.2'],['Lo atrae el té Sencha','Attracted by Sencha tea','Attiré par le thé Sencha','Lo attira il tè Sencha'],['Lo atraen 3 Linternas','Attracted by 3 lanterns','Attiré par 3 lanternes','Lo attirano 3 lanterne'],
+['Manos de maestro','Master’s hands','Mains de maître','Mani da maestro'],['Diez mil toques a la tetera.','Ten thousand taps on the teapot.','Dix mille touches sur la théière.','Diecimila tocchi sulla teiera.'],
+['Camino iluminado','Lit path','Chemin éclairé','Cammino illuminato'],['Reinaugura el café 10 veces.','Reopen the café 10 times.','Rouvre le café 10 fois.','Riapri il caffè 10 volte.'],
+['El jefe en casa','The boss is home','Le chef est là','Il capo è in casa'],['Recibe a Nurarihyon.','Welcome Nurarihyon.','Accueille Nurarihyon.','Accogli Nurarihyon.'],
+['Un buen susto','A good scare','Une belle frayeur','Un bello spavento'],['Recibe a un Noppera-bō.','Welcome a Noppera-bō.','Accueille un Noppera-bō.','Accogli un Noppera-bō.'],
+['Casa de hollín','Soot house','Maison de suie','Casa di fuliggine'],['Ten 100 susuwatari.','Own 100 susuwatari.','Possède 100 susuwatari.','Possiedi 100 susuwatari.'],
+['Cocina de tormentas','Storm kitchen','Cuisine d’orage','Cucina di tempeste'],['Contrata a Raijin.','Hire Raijin.','Engage Raijin.','Assumi Raijin.'],
+['Amanecer en el café','Dawn at the café','L’aube au café','Alba al caffè'],['Contrata a Amaterasu.','Hire Amaterasu.','Engage Amaterasu.','Assumi Amaterasu.'],
+['Mar de esencia','Sea of essence','Mer d’essence','Mare di essenza'],['Gana 10B de esencia en una etapa.','Earn 10B essence in one run.','Gagne 10B d’essence en une étape.','Guadagna 10B di essenza in una fase.'],
+['Estudiante constante','Steady student','Élève assidu','Studente costante'],['Supera 5 pruebas de Saber y poder.','Pass 5 Wisdom & Power quizzes.','Réussis 5 quiz Savoir et pouvoir.','Supera 5 quiz di Sapere e potere.'],
+['Santuario','Shrine','Sanctuaire','Santuario'],['¡Un omikuji gratis te espera!','A free omikuji awaits!','Un omikuji gratuit t’attend !','Un omikuji gratuito ti aspetta!'],['Próximo gratis en ','Next free one in ','Prochain gratuit dans ','Prossimo gratis tra '],
+['Un omikuji es un papelito de la fortuna de los santuarios. Sacude la caja y deja que el destino decida: puede traerte suerte… o un pequeño revés. Hay uno gratis cada 4 horas; los demás se pagan con esencia.','An omikuji is a fortune slip from a shrine. Shake the box and let fate decide: it may bring you luck… or a small setback. One is free every 4 hours; the rest cost essence.','Un omikuji est un papier de fortune de sanctuaire. Secoue la boîte et laisse le destin décider : il peut t’apporter la chance… ou un petit revers. Un est gratuit toutes les 4 heures ; les autres coûtent de l’essence.','Un omikuji è un foglietto della fortuna dei santuari. Scuoti la scatola e lascia decidere il destino: può portarti fortuna… o una piccola avversità. Uno è gratis ogni 4 ore; gli altri costano essenza.'],
+['Sacar otro omikuji','Draw another omikuji','Tirer un autre omikuji','Pesca un altro omikuji'],['Sacar omikuji','Draw an omikuji','Tirer un omikuji','Pesca un omikuji'],[' · gratis',' · free',' · gratuit',' · gratis'],['No tienes esencia suficiente.','Not enough essence.','Pas assez d’essence.','Essenza insufficiente.'],
+['Gran fortuna','Great blessing','Grande chance','Grande fortuna'],['Fortuna media','Middle blessing','Chance moyenne','Media fortuna'],['Buena fortuna','Good blessing','Bonne chance','Buona fortuna'],['Pequeña fortuna','Small blessing','Petite chance','Piccola fortuna'],['Fortuna futura','Future blessing','Chance à venir','Fortuna futura'],['Mala suerte','Misfortune','Malchance','Sfortuna'],['Gran desgracia','Great misfortune','Grande malchance','Grande sfortuna'],
+['Producción ×','Production ×','Production ×','Produzione ×'],[' durante ',' for ',' pendant ',' per '],['Recibes ','You receive ','Tu reçois ','Ricevi '],['Pierdes ','You lose ','Tu perds ','Perdi '],['Los yōkai raros te visitan ×3','Rare yōkai visit you ×3','Les yōkai rares te rendent visite ×3','Gli yōkai rari ti visitano ×3'],
+['Copia de seguridad','Backup','Sauvegarde','Backup'],['Guarda tu partida como texto para llevarla a otro dispositivo o recuperarla si cambias de dirección web.','Save your game as text to move it to another device or recover it if the web address changes.','Enregistre ta partie sous forme de texte pour la transférer sur un autre appareil ou la récupérer si l’adresse web change.','Salva la partita come testo per portarla su un altro dispositivo o recuperarla se cambia l’indirizzo web.'],['Exportar partida','Export save','Exporter la partie','Esporta la partita'],['Importar partida','Import save','Importer la partie','Importa la partita'],['Copiado al portapapeles.','Copied to clipboard.','Copié dans le presse-papiers.','Copiato negli appunti.'],['Código no válido.','Invalid code.','Code invalide.','Codice non valido.'],
+['Omikuji','Omikuji','Omikuji','Omikuji'],['Primer deseo','First wish','Premier vœu','Primo desiderio'],['Saca tu primer omikuji.','Draw your first omikuji.','Tire ton premier omikuji.','Pesca il tuo primo omikuji.'],['Bendecido','Blessed','Béni','Benedetto'],['Saca una gran fortuna.','Draw a great blessing.','Tire une grande chance.','Pesca una grande fortuna.'],
+['Inari cultivador','Inari farmer','Inari cultivateur','Inari coltivatore'],['Susanoo del sake','Susanoo of sake','Susanoo du saké','Susanoo del sake'],['Izanagi purificador','Izanagi the purifier','Izanagi le purificateur','Izanagi il purificatore'],
+['Tetera de laca de Wajima','Wajima lacquer teapot','Théière en laque de Wajima','Teiera in lacca di Wajima'],['Tetera de jade','Jade teapot','Théière en jade','Teiera di giada'],['Tetera imperial','Imperial teapot','Théière impériale','Teiera imperiale'],
+['Rey de los oni','King of the oni','Roi des oni','Re degli oni'],['Recibe a Shuten-dōji.','Welcome Shuten-dōji.','Accueille Shuten-dōji.','Accogli Shuten-dōji.'],['Casa bendita','Blessed house','Maison bénie','Casa benedetta'],['Recibe a un Zashiki-warashi.','Welcome a Zashiki-warashi.','Accueille un Zashiki-warashi.','Accogli uno Zashiki-warashi.'],['Mar de linternas','Sea of lanterns','Mer de lanternes','Mare di lanterne'],['Reúne 25 Linternas.','Gather 25 lanterns.','Réunis 25 lanternes.','Raccogli 25 lanterne.'],
+['Salas','Rooms','Salles','Sale'],['Cada sala se abre con Linternas y tiene su propia mecánica.','Each room unlocks with lanterns and has its own mechanic.','Chaque salle s’ouvre avec des lanternes et a sa propre mécanique.','Ogni sala si apre con le lanterne e ha una meccanica propria.'],['Jardín zen','Zen garden','Jardin zen','Giardino zen'],['Bodega de sake','Sake cellar','Cave à saké','Cantina del sake'],
+['Cada nivel: +10% de propinas. Las visitas llenan el vapor; al 100%, baño de espíritus (propinas ×2 durante 5 min).','Each level: +10% tips. Visits fill the steam; at 100%, a spirit bath (tips ×2 for 5 min).','Chaque niveau : +10 % de pourboires. Les visites remplissent la vapeur ; à 100 %, bain d’esprits (pourboires ×2 pendant 5 min).','Ogni livello: +10% di mance. Le visite riempiono il vapore; al 100%, bagno di spiriti (mance ×2 per 5 min).'],
+['Cada piedra aumenta el bonus de la armonía. Rastrilla la arena (hasta 100%); la armonía baja con el tiempo.','Each stone raises the harmony bonus. Rake the sand (up to 100%); harmony fades over time.','Chaque pierre augmente le bonus d’harmonie. Ratisse le sable (jusqu’à 100 %) ; l’harmonie baisse avec le temps.','Ogni pietra aumenta il bonus dell’armonia. Rastrella la sabbia (fino al 100%); l’armonia cala col tempo.'],
+['Invierte esencia en una tanda y recógela multiplicada a las 3 horas, incluso con el juego cerrado. Cada nivel mejora el rendimiento.','Invest essence in a batch and collect it multiplied after 3 hours, even with the game closed. Each level improves the yield.','Investis de l’essence dans une cuvée et récupère-la multipliée après 3 heures, même jeu fermé. Chaque niveau améliore le rendement.','Investi essenza in un lotto e ritirala moltiplicata dopo 3 ore, anche a gioco chiuso. Ogni livello migliora la resa.'],
+['Construir','Build','Construire','Costruisci'],['Mejorar','Upgrade','Améliorer','Migliora'],['Rastrillar','Rake','Ratisser','Rastrella'],['Volver a las salas','Back to rooms','Retour aux salles','Torna alle sale'],
+['Vapor: ','Steam: ','Vapeur : ','Vapore: '],[' · Baño activo ',' · Bath active ',' · Bain actif ',' · Bagno attivo '],['Armonía: ','Harmony: ','Harmonie : ','Armonia: '],
+['Sin tanda en curso. Rendimiento ×','No batch brewing. Yield ×','Aucune cuvée en cours. Rendement ×','Nessun lotto in corso. Resa ×'],['Fermentando · faltan ','Fermenting · remaining ','Fermentation · reste ','Fermentazione · mancano '],['¡Listo para recoger!','Ready to collect!','Prêt à récupérer !','Pronto da ritirare!'],['Fermentar tanda · ','Start batch · ','Lancer une cuvée · ','Avvia lotto · '],['Fermentando…','Fermenting…','Fermentation…','Fermentazione…'],['Recoger · +','Collect · +','Récupérer · +','Ritira · +'],
+['Festivales','Festivals','Festivals','Festival'],['Los festivales siguen la fecha real de tu dispositivo y dan bonus temporales.','Festivals follow your device’s real date and give temporary bonuses.','Les festivals suivent la date réelle de ton appareil et donnent des bonus temporaires.','I festival seguono la data reale del tuo dispositivo e danno bonus temporanei.'],[' · Activo ahora',' · Active now',' · Actif maintenant',' · Attivo ora'],[' · hasta ',' · until ',' · jusqu’au ',' · fino al '],
+['Propinas ×','Tips ×','Pourboires ×','Mance ×'],['Visitas de oni ×','Oni visits ×','Visites d’oni ×','Visite di oni ×'],['Visitas ×','Visits ×','Visites ×','Visite ×'],['Yōkai raros ×','Rare yōkai ×','Yōkai rares ×','Yōkai rari ×'],['Año Nuevo','New Year','Nouvel An','Capodanno'],
+['¡Baño de espíritus! Propinas ×2 durante 5 min.','Spirit bath! Tips ×2 for 5 min.','Bain d’esprits ! Pourboires ×2 pendant 5 min.','Bagno di spiriti! Mance ×2 per 5 min.'],['¡Amistad con ','Friendship with ','Amitié avec ','Amicizia con '],['Amistad','Friendship','Amitié','Amicizia'],[' visitas',' visits',' visites',' visite'],
+['¡Nuevo yōkai en el café!','A new yōkai at the café!','Un nouveau yōkai au café !','Un nuovo yōkai al caffè!'],['Seguir','Continue','Continuer','Continua'],
+['Baño de espíritus','Spirit bath','Bain d’esprits','Bagno di spiriti'],['Activa un baño de espíritus en el onsen.','Trigger a spirit bath in the onsen.','Déclenche un bain d’esprits à l’onsen.','Attiva un bagno di spiriti all’onsen.'],['Mente en calma','Calm mind','Esprit calme','Mente calma'],['Llena tu jardín zen de armonía.','Fill your zen garden with harmony.','Remplis ton jardin zen d’harmonie.','Riempi il giardino zen di armonia.'],['Maestro sakero','Sake master','Maître brasseur','Mastro sakaio'],['Recoge tu primera tanda de sake.','Collect your first sake batch.','Récupère ta première cuvée de saké.','Ritira il tuo primo lotto di sake.'],['Mejores amigos','Best friends','Meilleurs amis','Migliori amici'],['Alcanza el nivel 5 de amistad con un yōkai.','Reach friendship level 5 with a yōkai.','Atteins le niveau 5 d’amitié avec un yōkai.','Raggiungi il livello 5 di amicizia con uno yōkai.'],
+['Cuenta de Google','Google account','Compte Google','Account Google'],
+['Guarda tu partida en tu cuenta de Google (carpeta privada de la app en Drive) para recuperarla aunque borres las cookies o cambies de dispositivo.','Save your game to your Google account (private app folder in Drive) to recover it even if you clear cookies or switch devices.','Enregistre ta partie dans ton compte Google (dossier priv\u00e9 de l\u2019app dans Drive) pour la r\u00e9cup\u00e9rer m\u00eame si tu effaces les cookies ou changes d\u2019appareil.','Salva la partita nel tuo account Google (cartella privata dell\u2019app su Drive) per recuperarla anche se cancelli i cookie o cambi dispositivo.'],
+['Esta versi\u00f3n no tiene activado el guardado con Google.','Google saving is not enabled in this version.','La sauvegarde Google n\u2019est pas activ\u00e9e dans cette version.','Il salvataggio con Google non \u00e8 attivo in questa versione.'],
+['Conectado','Connected','Connect\u00e9','Connesso'],['Vinculada (reconecta para sincronizar)','Linked (reconnect to sync)','Li\u00e9e (reconnecte-toi pour synchroniser)','Collegato (riconnetti per sincronizzare)'],['No vinculada','Not linked','Non li\u00e9e','Non collegato'],['No disponible','Unavailable','Indisponible','Non disponibile'],
+['Vincular / guardar ahora','Link / save now','Lier / enregistrer maintenant','Collega / salva ora'],['Cargar partida de la nube','Load cloud save','Charger la partie du cloud','Carica partita dal cloud'],['Desvincular','Unlink','D\u00e9lier','Scollega'],
+['Partida guardada en Google.','Game saved to Google.','Partie enregistr\u00e9e sur Google.','Partita salvata su Google.'],['No se pudo guardar.','Could not save.','\u00c9chec de l\u2019enregistrement.','Salvataggio non riuscito.'],['No hay partida en la nube.','No cloud save found.','Aucune partie dans le cloud.','Nessuna partita nel cloud.'],['Partida cargada de Google.','Game loaded from Google.','Partie charg\u00e9e depuis Google.','Partita caricata da Google.'],
+['No se pudo iniciar sesi\u00f3n con Google.','Could not sign in with Google.','Connexion Google impossible.','Accesso a Google non riuscito.'],['No se pudo cargar Google. Revisa tu conexi\u00f3n.','Could not load Google. Check your connection.','Impossible de charger Google. V\u00e9rifie ta connexion.','Impossibile caricare Google. Controlla la connessione.'],
+['Cuenta vinculada. Tu partida se guardar\u00e1 en Google.','Account linked. Your game will be saved to Google.','Compte li\u00e9. Ta partie sera enregistr\u00e9e sur Google.','Account collegato. La partita verr\u00e0 salvata su Google.'],['Cuenta desvinculada.','Account unlinked.','Compte d\u00e9li\u00e9.','Account scollegato.'],['\u2601 Entrar con Google','\u2601 Sign in with Google','\u2601 Se connecter avec Google','\u2601 Accedi con Google'],
+['Incensario','Incense burner','Br\u00fble-encens','Incensiere'],['El incienso atrae a m\u00e1s y\u014dkai. Se paga con Linternas disponibles (no cuentan para los desbloqueos).','Incense draws more y\u014dkai. Paid with available lanterns (they don\u2019t count toward unlocks).','L\u2019encens attire plus de y\u014dkai. Se paie avec des lanternes disponibles (elles ne comptent pas pour les d\u00e9blocages).','L\u2019incenso attira pi\u00f9 y\u014dkai. Si paga con lanterne disponibili (non contano per gli sblocchi).'],
+['Quemar incienso \u00b7 ','Burn incense \u00b7 ','Br\u00fbler de l\u2019encens \u00b7 ','Brucia incenso \u00b7 '],['1 y\u014dkai cada ','1 y\u014dkai every ','1 y\u014dkai toutes les ','1 y\u014dkai ogni '],[' s \u00b7 Linternas disponibles: ',' s \u00b7 Lanterns available: ',' s \u00b7 Lanternes disponibles : ',' s \u00b7 Lanterne disponibili: '],['No tienes Linternas suficientes.','Not enough lanterns.','Pas assez de lanternes.','Lanterne insufficienti.'],
+['Requiere ','Requires ','Requiert ','Richiede '],[' reinauguraciones',' reopenings',' r\u00e9ouvertures',' riaperture'],
+['Gran Apertura','Grand Opening','Grande ouverture','Grande apertura'],
+['Cuando todo el desfile de esp\u00edritus ha pasado por tu caf\u00e9, puedes reabrirlo desde cero. Pierdes casi todo (incluidas Linternas e incienso), pero ganas sellos dorados permanentes.','When the whole parade of spirits has visited your caf\u00e9, you can reopen it from scratch. You lose almost everything (lanterns and incense included), but earn permanent golden seals.','Quand tout le d\u00e9fil\u00e9 d\u2019esprits est pass\u00e9 par ton caf\u00e9, tu peux le rouvrir de z\u00e9ro. Tu perds presque tout (lanternes et encens compris), mais tu gagnes des sceaux dor\u00e9s permanents.','Quando tutta la parata di spiriti \u00e8 passata dal tuo caff\u00e8, puoi riaprirlo da zero. Perdi quasi tutto (lanterne e incenso inclusi), ma ottieni sigilli dorati permanenti.'],
+['Desfile: ','Parade: ','D\u00e9fil\u00e9 : ','Parata: '],[' \u00b7 Linternas: ',' \u00b7 Lanterns: ',' \u00b7 Lanternes : ',' \u00b7 Lanterne: '],
+['Gran Apertura \u00b7 +','Grand Opening \u00b7 +','Grande ouverture \u00b7 +','Grande apertura \u00b7 +'],[' sellos',' seals',' sceaux',' sigilli'],
+['Sellos dorados','Golden seals','Sceaux dor\u00e9s','Sigilli dorati'],['Disponibles: ','Available: ','Disponibles : ','Disponibili: '],[' \u00b7 Totales: ',' \u00b7 Total: ',' \u00b7 Total : ',' \u00b7 Totali: '],
+['No tienes sellos suficientes.','Not enough seals.','Pas assez de sceaux.','Sigilli insufficienti.'],['M\u00e1ximo','Max','Max','Max'],
+['\u00a1Gran Apertura! Has ganado ','Grand Opening! You earned ','Grande ouverture ! Tu as gagn\u00e9 ','Grande apertura! Hai ottenuto '],[' sellos dorados.',' golden seals.',' sceaux dor\u00e9s.',' sigilli dorati.'],['Desbloqueado: ','Unlocked: ','D\u00e9bloqu\u00e9 : ','Sbloccato: '],
+['Requiere Gran Apertura ','Requires Grand Opening ','Requiert la Grande ouverture ','Richiede la Grande apertura '],
+['Sello de prosperidad','Seal of prosperity','Sceau de prosp\u00e9rit\u00e9','Sigillo di prosperit\u00e0'],['\u00d71.2 de producci\u00f3n por nivel.','\u00d71.2 production per level.','\u00d71,2 de production par niveau.','\u00d71,2 di produzione per livello.'],
+['Sello de luz','Seal of light','Sceau de lumi\u00e8re','Sigillo di luce'],['+20% de Linternas por reinauguraci\u00f3n, por nivel.','+20% lanterns per reopening, per level.','+20 % de lanternes par r\u00e9ouverture, par niveau.','+20% di lanterne per riapertura, per livello.'],
+['Sello de los esp\u00edritus','Seal of the spirits','Sceau des esprits','Sigillo degli spiriti'],['\u00d71.3 a las propinas de y\u014dkai por nivel.','\u00d71.3 y\u014dkai tips per level.','\u00d71,3 aux pourboires des y\u014dkai par niveau.','\u00d71,3 alle mance degli y\u014dkai per livello.'],
+['Sello del t\u00e9','Seal of tea','Sceau du th\u00e9','Sigillo del t\u00e8'],['+25% al bonus de todos los t\u00e9s, por nivel.','+25% to every tea\u2019s bonus, per level.','+25 % au bonus de tous les th\u00e9s, par niveau.','+25% al bonus di tutti i t\u00e8, per livello.'],
+['Sello de herencia','Seal of legacy','Sceau d\u2019h\u00e9ritage','Sigillo di eredit\u00e0'],['Cada Gran Apertura empieza con 5 reinauguraciones por nivel.','Each Grand Opening starts with 5 reopenings per level.','Chaque Grande ouverture commence avec 5 r\u00e9ouvertures par niveau.','Ogni Grande apertura inizia con 5 riaperture per livello.'],
+['Benzaiten musicista','Benzaiten the musician','Benzaiten la musicienne','Benzaiten la musicista'],['Ebisu pescador','Ebisu the fisherman','Ebisu le p\u00eacheur','Ebisu il pescatore'],['Daikokuten banquero','Daikokuten the banker','Daikokuten le banquier','Daikokuten il banchiere'],
+['Gran Apertura y sellos','Grand Opening & seals','Grande ouverture et sceaux','Grande apertura e sigilli'],
+['Realiza tu primera Gran Apertura.','Perform your first Grand Opening.','R\u00e9alise ta premi\u00e8re Grande ouverture.','Esegui la tua prima Grande apertura.'],['Maestro de eras','Master of eras','Ma\u00eetre des \u00e8res','Maestro delle ere'],['Realiza 3 Grandes Aperturas.','Perform 3 Grand Openings.','R\u00e9alise 3 Grandes ouvertures.','Esegui 3 Grandi aperture.'],['Sello dorado','Golden seal','Sceau dor\u00e9','Sigillo dorato'],['Re\u00fane 25 sellos dorados en total.','Gather 25 golden seals in total.','R\u00e9unis 25 sceaux dor\u00e9s au total.','Raccogli 25 sigilli dorati in totale.'],
+['Plantación','Plantation','Plantation','Piantagione'],
+[' · Con todos los sellos al máximo se abre la plantación de té',' · Max out every seal to open the tea plantation',' · Avec tous les sceaux au maximum, la plantation de thé s’ouvre',' · Con tutti i sigilli al massimo si apre la piantagione di tè'],['Café','Café','Café','Caffè'],
+['Cultivo a plantar','Crop to plant','Culture à planter','Coltura da piantare'],['Plantar todo','Plant all','Tout planter','Pianta tutto'],['Cosechar todo','Harvest all','Tout récolter','Raccogli tutto'],
+['Vacía','Empty','Vide','Vuota'],['Creciendo · faltan ','Growing · remaining ','Pousse · reste ','Cresce · mancano '],['Creciendo…','Growing…','Pousse…','Cresce…'],['¡Lista!','Ready!','Prête !','Pronta!'],['Plantar · ','Plant · ','Planter · ','Pianta · '],['Cosechar · +','Harvest · +','Récolter · +','Raccogli · +'],
+['Hojas: ','Leaves: ','Feuilles : ','Foglie: '],[' · Cosecha total: ',' · Total harvested: ',' · Récolte totale : ',' · Raccolto totale: '],[' · Maestría ×',' · Mastery ×',' · Maîtrise ×',' · Maestria ×'],['Estación: ','Season: ','Saison : ','Stagione: '],[' · crecimiento ×',' · growth ×',' · croissance ×',' · crescita ×'],
+['primavera','spring','printemps','primavera'],['verano','summer','été','estate'],['otoño','autumn','automne','autunno'],['invierno','winter','hiver','inverno'],
+['Mejoras de la plantación','Plantation upgrades','Améliorations de la plantation','Potenziamenti della piantagione'],['Infusiones para el café','Infusions for the café','Infusions pour le café','Infusi per il caffè'],['Activo: ','Active: ','Actif : ','Attivo: '],
+['Riego','Irrigation','Irrigation','Irrigazione'],['Los cultivos crecen un 10% más rápido por nivel.','Crops grow 10% faster per level.','Les cultures poussent 10 % plus vite par niveau.','Le colture crescono il 10% più in fretta per livello.'],
+['Abono','Fertilizer','Engrais','Concime'],['+15% de hojas por cosecha, por nivel.','+15% leaves per harvest, per level.','+15 % de feuilles par récolte, par niveau.','+15% di foglie per raccolto, per livello.'],
+['Recolectoras','Pickers','Cueilleuses','Raccoglitrici'],['Cosechan y vuelven a plantar solas mientras juegas: 1 parcela cada 10 s por nivel.','They harvest and replant on their own while you play: 1 plot every 10 s per level.','Elles récoltent et replantent seules pendant que tu joues : 1 parcelle toutes les 10 s par niveau.','Raccolgono e ripiantano da sole mentre giochi: 1 appezzamento ogni 10 s per livello.'],
+['Parcela nueva','New plot','Nouvelle parcelle','Nuovo appezzamento'],['Más espacio para cultivar.','More room to grow.','Plus de place pour cultiver.','Più spazio per coltivare.'],['Comprar · ','Buy · ','Acheter · ','Compra · '],[' hojas',' leaves',' feuilles',' foglie'],
+['Té de la casa','House tea','Thé de la maison','Tè della casa'],['Té de cortesía','Courtesy tea','Thé d’accueil','Tè di cortesia'],['Té del amanecer','Dawn tea','Thé de l’aube','Tè dell’alba'],
+['Propinas de yōkai ×','Yōkai tips ×','Pourboires des yōkai ×','Mance degli yōkai ×'],['El doble de visitas de yōkai','Double the yōkai visits','Deux fois plus de visites de yōkai','Il doppio delle visite di yōkai'],['Preparar · ','Brew · ','Préparer · ','Prepara · '],
+['No tienes hojas suficientes.','Not enough leaves.','Pas assez de feuilles.','Foglie insufficienti.'],['¡Se abre un mundo nuevo: la plantación de té!','A new world opens: the tea plantation!','Un nouveau monde s’ouvre : la plantation de thé !','Si apre un nuovo mondo: la piantagione di tè!'],['Cosecha excepcional: ×2 hojas.','Exceptional harvest: ×2 leaves.','Récolte exceptionnelle : ×2 feuilles.','Raccolto eccezionale: ×2 foglie.'],
+['Plantación de té','Tea plantation','Plantation de thé','Piantagione di tè'],
+['Primera cosecha','First harvest','Première récolte','Primo raccolto'],['Recoge tus primeras hojas de té.','Gather your first tea leaves.','Récolte tes premières feuilles de thé.','Raccogli le tue prime foglie di tè.'],
+['Manos de recolectora','Picker’s hands','Mains de cueilleuse','Mani da raccoglitrice'],['Cosecha 5000 hojas en total.','Harvest 5000 leaves in total.','Récolte 5000 feuilles au total.','Raccogli 5000 foglie in totale.'],
+['Gran terrateniente','Great landowner','Grand propriétaire','Grande proprietario'],['Ten las 12 parcelas de la plantación.','Own all 12 plantation plots.','Possède les 12 parcelles de la plantation.','Possiedi tutti i 12 appezzamenti della piantagione.'],
+['Logro oculto','Hidden achievement','Succès caché','Obiettivo nascosto'],['Logro desbloqueado: ','Achievement unlocked: ','Succès débloqué : ','Obiettivo sbloccato: '],
+['Susuwatari servidor','Susuwatari server','Susuwatari serveur','Susuwatari cameriere'],['Kaeru camarera','Kaeru waitress','Kaeru serveuse','Kaeru cameriera'],['Chōchin cocinero','Chōchin cook','Chōchin cuisinier','Chōchin cuoco'],['Tanuki pastelero','Tanuki pastry chef','Tanuki pâtissier','Tanuki pasticcere'],['Kitsune maestro de té','Kitsune tea master','Kitsune maître de thé','Kitsune maestro del tè'],['Yuki-onna heladera','Yuki-onna ice-cream maker','Yuki-onna glacière','Yuki-onna gelataia'],['Ryūjin chef marino','Ryūjin sea chef','Ryūjin chef marin','Ryūjin chef marino'],
+['Fūjin refrescador','Fūjin cooler','Fūjin rafraîchisseur','Fūjin rinfrescatore'],['Raijin tamborilero','Raijin drummer','Raijin tambour','Raijin tamburino'],['Tsukuyomi infusor lunar','Tsukuyomi moon brewer','Tsukuyomi infuseur lunaire','Tsukuyomi infusore lunare'],['Amaterasu del sol','Amaterasu of the sun','Amaterasu du soleil','Amaterasu del sole'],
+['Chaba selecta','Select tea leaves','Feuilles de thé choisies','Foglie di tè scelte'],['Tatami nuevo','New tatami','Nouveau tatami','Nuovo tatami'],['Andon de papel','Paper andon','Andon en papier','Andon di carta'],
+['Kyūsu de barro','Clay kyūsu','Kyūsu en terre cuite','Kyūsu di argilla'],['Tetsubin de hierro','Iron tetsubin','Tetsubin en fonte','Tetsubin di ferro'],['Celadón de Kioto','Kyoto celadon','Céladon de Kyoto','Celadon di Kyoto'],['Tetera de plata','Silver teapot','Théière en argent','Teiera d’argento'],['Tetera de oro','Golden teapot','Théière en or','Teiera d’oro'],
+['Casa de té','Teahouse','Maison de thé','Casa da tè'],['Linterna y reinauguración','Lantern & reopening','Lanterne et réouverture','Lanterna e riapertura'],['Ceremonia del té','Tea ceremony','Cérémonie du thé','Cerimonia del tè'],
+['Fiesta de tanukis','Tanuki party','Fête des tanuki','Festa dei tanuki'],['Mil toques','A thousand taps','Mille touches','Mille tocchi'],['Buen alumno','Good student','Bon élève','Bravo studente'],['Curioso','Curious','Curieux','Curioso'],['Primera luz','First light','Première lumière','Prima luce'],['Casa de linternas','House of lanterns','Maison de lanternes','Casa di lanterne'],['Visita de Inari','Inari’s visit','Visite d’Inari','Visita di Inari'],['Desfile de espíritus','Parade of spirits','Défilé d’esprits','Parata di spiriti'],['Reflejo dorado','Golden gleam','Reflet doré','Riflesso dorato'],['Maestro del té','Tea master','Maître du thé','Maestro del tè'],['Coro de ranas','Frog chorus','Chœur de grenouilles','Coro di rane'],['Noctámbulo','Night owl','Oiseau de nuit','Nottambulo'],['Regreso a casa','Homecoming','Retour à la maison','Ritorno a casa'],['Casa llena','Full house','Maison pleine','Casa piena'],
+['Ten 100 tanukis sin reinaugurar.','Own 100 tanuki without reopening.','Possède 100 tanuki sans rouvrir.','Possiedi 100 tanuki senza riaprire.'],['Mil toques a la tetera.','A thousand taps on the teapot.','Mille touches sur la théière.','Mille tocchi sulla teiera.'],['Supera un test de japonés.','Pass a Japanese quiz.','Réussis un quiz de japonais.','Supera un quiz di giapponese.'],['Consulta la enciclopedia.','Open the encyclopedia.','Consulte l’encyclopédie.','Consulta l’enciclopedia.'],['Reinaugura el café por primera vez.','Reopen the café for the first time.','Rouvre le café pour la première fois.','Riapri il caffè per la prima volta.'],['Reinaugura el café 5 veces.','Reopen the café 5 times.','Rouvre le café 5 fois.','Riapri il caffè 5 volte.'],['Recibe a un kitsune.','Welcome a kitsune.','Accueille un kitsune.','Accogli un kitsune.'],['Recibe a todos los yōkai.','Welcome every yōkai.','Accueille tous les yōkai.','Accogli tutti gli yōkai.'],['Consigue la tetera de oro.','Get the golden teapot.','Obtiens la théière en or.','Ottieni la teiera d’oro.'],['Prepara todos los tés a la vez.','Brew every tea at once.','Prépare tous les thés en même temps.','Prepara tutti i tè insieme.'],['Ten 50 ranas camareras.','Own 50 frog waitresses.','Possède 50 grenouilles serveuses.','Possiedi 50 rane cameriere.'],['Juega de madrugada.','Play in the small hours.','Joue au petit matin.','Gioca a notte fonda.'],['Vuelve tras 8 horas fuera.','Return after 8 hours away.','Reviens après 8 heures d’absence.','Torna dopo 8 ore di assenza.'],['Saca 5 de 5 en el test.','Score 5 out of 5 on the quiz.','Fais un sans-faute au quiz (5/5).','Fai 5 su 5 nel quiz.'],['Ten todos los ayudantes a la vez.','Own every helper at once.','Possède toutes les aides en même temps.','Possiedi tutti gli aiutanti insieme.']];
+function buildTR(){const c=LI.indexOf(LG);TX=c<1?[]:TR.map(r=>[r[0],r[c]]).sort((a,b)=>b[0].length-a[0].length)}
+const tr=s=>{for(const p of TX)if(s.includes(p[0]))s=s.split(p[0]).join(p[1]);return s};
+const skip=n=>{const p=n.parentElement;return !p||p.closest("[data-nt],script,style")};
+function xl(n){if(n._t!==undefined&&n.data===n._t)return;n._o=n.data;n._t=tr(n._o);if(n._t!==n.data)n.data=n._t}
+function xr(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(skip(n))continue;if(n._t!==undefined&&n.data===n._t){n._t=tr(n._o);n.data=n._t}else xl(n)}}
+function setL(l){LG=l;try{localStorage.setItem("yc1l",l)}catch(e){}buildTR();xr()}
+function openLang(){panel("Idioma"+JP("言語 · げんご"));$("encb").innerHTML=LI.map(l=>'<button class="mb'+(l===LG?' good':'')+'" data-l="'+l+'"><b>'+LN[l]+'</b></button>').join("")+mb("qb","Volver al menú");document.querySelectorAll("#encb [data-l]").forEach(b=>b.onclick=()=>{setL(b.dataset.l);openLang()});$("qb").onclick=openMenu}
+// ---- Omikuji (santuario): una fortuna gratis cada 4 h, o pagando esencia ----
+const OMH=4*3600e3;
+const FORT=[
+{w:7,k:"大吉",j:"だいきち",n:"Gran fortuna",c:"g"},{w:14,k:"中吉",j:"ちゅうきち",n:"Fortuna media",c:"g"},{w:20,k:"吉",j:"きち",n:"Buena fortuna",c:"g"},{w:18,k:"小吉",j:"しょうきち",n:"Pequeña fortuna",c:"g"},{w:17,k:"末吉",j:"すえきち",n:"Fortuna futura",c:"g"},{w:14,k:"凶",j:"きょう",n:"Mala suerte",c:"b"},{w:10,k:"大凶",j:"だいきょう",n:"Gran desgracia",c:"b"}];
+const OMS='<svg viewBox="0 0 100 120" id="omsvg"><path d="M26 44h48l4 10v54q0 6-6 6H28q-6 0-6-6V54z" fill="#a8693a" stroke="#1a0f09" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 56v58M50 56v58M66 56v58" stroke="#7a4824" stroke-width="1.5" opacity=".6"/><ellipse cx="50" cy="44" rx="24" ry="6" fill="#6b4128" stroke="#1a0f09" stroke-width="2.5"/><ellipse cx="50" cy="44" rx="8" ry="2.6" fill="#1a0f09"/><rect x="44" y="4" width="12" height="40" rx="2" fill="#e8d3a0" stroke="#1a0f09" stroke-width="2.5"/><text x="50" y="30" font-size="11" text-anchor="middle" fill="#c2453d" font-family="serif">七</text><rect x="33" y="72" width="34" height="30" rx="2" fill="#f6ead0" stroke="#1a0f09" stroke-width="2"/><text x="50" y="94" font-size="22" text-anchor="middle" fill="#1a0f09" font-family="serif">籤</text></svg>';
+const MINP=m=>Math.max(ps()*60*m,tapV()*30*m);
+const omCost=()=>Math.max(500,ps()*1200)*Math.pow(1.3,S.oc);
+function omStatus(){const r=S.ot-Date.now();if(r<=0)return"¡Un omikuji gratis te espera!";const m=Math.ceil(r/60000);return"Próximo gratis en "+(m>=60?Math.floor(m/60)+" h ":"")+m%60+" min"}
+function omPick(){let r=Math.random()*FORT.reduce((a,f)=>a+f.w,0);for(let i=0;i<FORT.length;i++){if((r-=FORT[i].w)<0)return i}return 2}
+function omEffect(i){const t=Date.now(),own=S.g.map((v,k)=>v>0?k:-1).filter(k=>k>=0),pk=own.length?own[Math.floor(Math.random()*own.length)]:-1;
+ if(i===0){S.pb={m:3,u:t+6e5};return"Producción ×3 durante 10 min."}
+ if(i===1){const v=MINP(30);add(v);return"Recibes "+fmt(v)+" de esencia."}
+ if(i===2){S.pb={m:1.5,u:t+18e5};return"Producción ×1.5 durante 30 min."}
+ if(i===3){if(pk<0){const v=MINP(10);add(v);return"Recibes "+fmt(v)+" de esencia."}const k=Math.max(1,Math.round(S.g[pk]*.05));S.g[pk]+=k;return"Ayudantes: +"+k+" "+GENS[pk].n}
+ if(i===4){S.yb=t+12e5;return"Los yōkai raros te visitan ×3 durante 20 min."}
+ if(i===5){if(pk>=0&&Math.random()<.5){const k=Math.max(1,Math.round(S.g[pk]*.05));S.g[pk]=Math.max(0,S.g[pk]-k);return"Ayudantes: −"+k+" "+GENS[pk].n}S.pb={m:.75,u:t+12e5};return"Producción ×0.75 durante 20 min."}
+ const v=Math.min(S.e,MINP(10));S.e-=v;return"Pierdes "+fmt(v)+" de esencia."}
+function openOm(){panel("Santuario"+JP("御神籤 · おみくじ"));const free=S.ot<=Date.now();
+ $("encb").innerHTML='<div class="row"><div class="tx"><span>Un omikuji es un papelito de la fortuna de los santuarios. Sacude la caja y deja que el destino decida: puede traerte suerte… o un pequeño revés. Hay uno gratis cada 4 horas; los demás se pagan con esencia.</span></div></div><div class="omc">'+OMS+'</div><div id="omr"></div>'+mb("omb","<b>Sacar omikuji"+(free?" · gratis":" · "+fmt(Math.ceil(omCost())))+"</b>")+'<div class="hint">'+(free?"":omStatus())+'</div>'+mb("qb","Volver al menú");
+ $("qb").onclick=openMenu;$("omb").onclick=openOne}
+function openOne(){const bt=$("omb"),free=S.ot<=Date.now(),c=Math.ceil(omCost());
+ if(!free&&S.e<c){$("omr").innerHTML='<div class="hint">No tienes esencia suficiente.</div>';return}
+ if(free){S.ot=Date.now()+OMH;S.oc=0}else{S.e-=c;S.oc++}
+ S.om++;bt.disabled=true;$("omr").innerHTML="";$("omsvg").classList.add("shake");
+ setTimeout(()=>{const i=omPick(),t=omEffect(i),f=FORT[i];if(i===0)ach("dk");const r=$("omr");if(!r)return;
+  $("omsvg").classList.remove("shake");r.innerHTML='<div class="fort '+f.c+'"><div class="fk">'+f.k+'</div><b>'+f.n+'</b><i class="jp">'+f.j+'</i><p>'+t+'</p></div>';
+  bt.disabled=false;bt.innerHTML="<b>Sacar otro omikuji · "+fmt(Math.ceil(omCost()))+"</b>"},850)}
+// ---- Copia de seguridad (exportar/importar partida como texto) ----
+function openBak(){panel("Copia de seguridad"+JP("バックアップ"));
+ $("encb").innerHTML='<div class="row"><div class="tx"><span>Guarda tu partida como texto para llevarla a otro dispositivo o recuperarla si cambias de dirección web.</span></div></div>'+mb("bx","<b>Exportar partida</b>")+'<textarea id="bt" rows="5" style="width:100%;font:12px monospace;border:2px solid var(--wood2);border-radius:3px;background:var(--panel);color:var(--ink);padding:8px"></textarea>'+mb("bi","<b>Importar partida</b>")+mb("qb","Volver al menú");
+ $("bx").onclick=()=>{$("bt").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{navigator.clipboard.writeText($("bt").value);toast("Copiado al portapapeles.")}catch(e){}};
+ $("bi").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bt").value.trim()))));if(typeof o.e!=="number")throw 0;localStorage.setItem("yc1",JSON.stringify(Object.assign(S0(),o)));location.reload()}catch(e){toast("Código no válido.")}};
+ $("qb").onclick=openMenu}
+// ---- Festivales, amistad con yōkai, salas y aviso de yōkai nuevo ----
+const FRT=[5,20,60,150,400];
+const frLv=v=>FRT.filter(x=>v>=x).length;
+const tipm=k=>{const f=fe();return(f&&f.e.tip||1)*(1+.1*frLv(S.fr[k]||0))*(1+.1*S.on)*(Date.now()<S.rb?2:1)*Math.pow(1.3,S.sl[2])*(Date.now()<S.ib[1]?2:1)};
+const fwt=(y,i)=>{const f=fe();if(!f)return 1;let w=1;if(f.e.oni&&[3,17,18].includes(i))w*=f.e.oni;if(f.e.rare&&y.m>=2)w*=f.e.rare;return w};
+const fdesc=f=>[f.e.prod&&"Producción ×"+f.e.prod,f.e.tip&&"Propinas ×"+f.e.tip,f.e.spawn&&"Visitas ×"+f.e.spawn,f.e.oni&&"Visitas de oni ×"+f.e.oni,f.e.rare&&"Yōkai raros ×"+f.e.rare].filter(Boolean).join(" · ");
+const fdate=a=>new Date(2000,a[0]-1,a[1]).toLocaleDateString(LG,{day:"numeric",month:"short"});
+function fbUpd(){const f=fe(),b=$("fb");if(!f){if(!b.hidden)b.hidden=true;return}const t=f.i+" "+f.n+" "+f.j+" · "+fdesc(f)+" · hasta "+fdate(f.t);if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t}b.hidden=false}
+function openFest(){panel("Festivales"+JP("祭り · まつり"));const a=fe();
+ $("encb").innerHTML='<div class="row"><div class="tx"><span>Los festivales siguen la fecha real de tu dispositivo y dan bonus temporales.</span></div></div>'+FEST.map(f=>'<div class="row en"><div class="ic">'+f.i+'</div><div class="tx"><b>'+f.n+(a===f?' ★':'')+'</b><i class="jp">'+f.j+'</i><span>'+fdesc(f)+' · '+fdate(f.f)+' – '+fdate(f.t)+(a===f?' · Activo ahora':'')+'</span></div></div>').join("")+mb("qb","Volver al menú");$("qb").onclick=openMenu}
+// amistad: cada visita cuenta; +10% de propina por nivel con ese yōkai
+function visit(k){const f=(S.fr[k]||0)+1;S.fr[k]=f;const l=frLv(f);if(l>frLv(f-1))toast("¡Amistad con "+YKT[k][0]+" nv."+l+"!");
+ if(S.on>0){S.rx+=6+Math.min(14,Math.round(YKD[k].m));if(S.rx>=100){S.rx=0;S.rb=Date.now()+3e5;ach("bn");toast("¡Baño de espíritus! Propinas ×2 durante 5 min.")}}}
+const finfo=i=>{const v=S.fr[i]||0,l=frLv(v);return'<em style="display:block;font-size:12.5px;color:var(--mute);font-style:normal">Amistad nv.'+l+(l<FRT.length?" · "+v+"/"+FRT[l]+" visitas":" · MAX")+'</em>'};
+// salas del edificio (se abren con Linternas)
+const ROOMS=[
+{id:"on",n:"Onsen",j:"温泉 · おんせん",i:"♨️",l:3,c:2e7,g:2.6,d:"Cada nivel: +10% de propinas. Las visitas llenan el vapor; al 100%, baño de espíritus (propinas ×2 durante 5 min)."},
+{id:"zn",n:"Jardín zen",j:"枯山水 · かれさんすい",i:"🪨",l:6,c:2e8,g:3,max:6,d:"Cada piedra aumenta el bonus de la armonía. Rastrilla la arena (hasta 100%); la armonía baja con el tiempo."},
+{id:"sk",n:"Bodega de sake",j:"酒蔵 · さかぐら",i:"🍶",l:10,c:2e9,g:3.5,max:5,d:"Invierte esencia en una tanda y recógela multiplicada a las 3 horas, incluso con el juego cerrado. Cada nivel mejora el rendimiento."}];
+const hm=ms=>{const m=Math.ceil(ms/60000);return(m>=60?Math.floor(m/60)+" h ":"")+m%60+" min"};
+const skC=()=>Math.max(1000,Math.ceil(ps()*900));
+function sakeBtn(){const t=Date.now();if(S.sbt&&t>=S.sbt){const v=S.sbc*(1.6+.1*S.sk);add(v);S.sbt=0;S.sbc=0;ach("sw");toast("Recibes "+fmt(v)+" de esencia.")}
+ else if(!S.sbt){const c=skC();if(S.e<c){toast("No tienes esencia suficiente.");return}S.e-=c;S.sbc=c;S.sbt=t+3*3600e3}render()}
+// ventana de bienvenida para cada yōkai nuevo
+let NYQ=[];
+function newY(k){NYQ.push(k);if($("ny").hidden)nextY()}
+let nyT;
+function nextY(){const el=$("ny");if(!NYQ.length||!el.hidden)return;if(!$("intro").hidden){clearTimeout(nyT);nyT=setTimeout(nextY,1500);return}const k=NYQ.shift(),t=YKT[k];el.hidden=false;
+ el.innerHTML='<div class="ib nyc"><div class="hint" style="color:#f4b942;margin:0 0 6px">¡Nuevo yōkai en el café!</div><div class="ie">'+YK[k]+'</div><h2>'+t[0]+'</h2><i class="jp">'+t[1]+'</i><p data-nt>'+t[2]+'</p><button class="mb ib1">Seguir</button></div>';
+ el.querySelector(".ib1").onclick=()=>{el.hidden=true;el.innerHTML="";nextY()}}
+// ---- Barra "Salas": onsen, jard\u00edn zen, bodega de sake e incensario ----
+const Lav=()=>S.L-S.Ls;
+const spInt=()=>{const f=fe();return Math.max(1000,8000*Math.pow(.8,S.inc)/((f&&f.e.spawn)||1)/(Date.now()<S.ib[2]?2:1))};
+function rmText(id){const t=Date.now();if(id==="on")return"Vapor: "+Math.floor(S.rx)+"%"+(S.rb>t?" \u00b7 Ba\u00f1o activo "+Math.ceil((S.rb-t)/60000)+" min":"");if(id==="zn")return"Armon\u00eda: "+Math.round(zh())+"% \u00b7 Producci\u00f3n \u00d7"+zm().toFixed(2);return!S.sbt?"Sin tanda en curso. Rendimiento \u00d7"+(1.6+.1*S.sk).toFixed(1):(t<S.sbt?"Fermentando \u00b7 faltan "+hm(S.sbt-t):"\u00a1Listo para recoger!")}
+function roomCard(r){if(S.L<(r.l||0))return lock(r);const id=r.id,lv=S[id],cost=Math.ceil(r.c*Math.pow(r.g,lv)),mx=r.max&&lv>=r.max,el=document.createElement("div");
+ el.className="row rm";el.innerHTML='<div class="ic">'+r.i+'</div><div class="tx"><b>'+r.n+' nv.'+lv+'</b><i class="jp">'+r.j+'</i><span>'+r.d+'</span><em class="rs"></em><div class="ra"></div></div>';
+ const ra=el.querySelector(".ra"),st=el.querySelector(".rs"),btn=(h,f)=>{const b=document.createElement("button");b.className="rb";b.innerHTML=h;b.onclick=f;ra.appendChild(b);return b};
+ const b1=mx?null:btn((lv?"Mejorar":"Construir")+" \u00b7 "+fmt(cost),()=>{if(S.e>=cost){S.e-=cost;S[id]++;if(id==="zn"&&S.zn===1){S.zh=0;S.zt=Date.now()}render()}else toast("No tienes esencia suficiente.")});
+ const b2=lv>0&&id==="zn"?btn("Rastrillar",()=>{S.zh=Math.min(100,zh()+3);S.zt=Date.now();UP.forEach(f=>f())}):lv>0&&id==="sk"?btn("",sakeBtn):null;
+ const u=()=>{const s=rmText(id);if(st.dataset.s!==s){st.dataset.s=s;st.textContent=s}if(b1)b1.disabled=S.e<cost;
+  if(b2&&id==="sk"){const t=Date.now(),l=!S.sbt?"Fermentar tanda \u00b7 "+fmt(skC()):(t<S.sbt?"Fermentando\u2026":"Recoger \u00b7 +"+fmt(S.sbc*(1.6+.1*S.sk)));if(b2.dataset.l!==l){b2.dataset.l=l;b2.textContent=l}b2.disabled=!!S.sbt&&t<S.sbt}};
+ u();UP.push(u);return el}
+function incCard(){if(S.pc<5)return ghostRow("🔒","Incensario","\u9999\u7089 \u00b7 \u3053\u3046\u308d","Requiere 5 reinauguraciones");
+ const lv=S.inc,mx=lv>=10,cost=Math.ceil(3+lv*2.2),el=document.createElement("div");el.className="row rm";
+ el.innerHTML='<div class="ic">🕯\ufe0f</div><div class="tx"><b>Incensario nv.'+lv+'</b><i class="jp">\u9999\u7089 \u00b7 \u3053\u3046\u308d</i><span>El incienso atrae a m\u00e1s y\u014dkai. Se paga con Linternas disponibles (no cuentan para los desbloqueos).</span><em class="rs"></em><div class="ra"></div></div>';
+ const st=el.querySelector(".rs");let b=null;
+ if(!mx){b=document.createElement("button");b.className="rb";b.textContent="Quemar incienso \u00b7 "+cost+" 🏮";b.onclick=()=>{if(Lav()>=cost){S.Ls+=cost;S.inc++;render()}else toast("No tienes Linternas suficientes.")};el.querySelector(".ra").appendChild(b)}
+ const u=()=>{const s="1 y\u014dkai cada "+(spInt()/1000).toFixed(1)+" s \u00b7 Linternas disponibles: "+Lav();if(st.dataset.s!==s){st.dataset.s=s;st.textContent=s}if(b)b.disabled=Lav()<cost};u();UP.push(u);return el}
+function roomsTab(L){ROOMS.forEach(r=>L.appendChild(roomCard(r)));L.appendChild(incCard())}
+// ---- Guardado en la nube con cuenta de Google (Drive, carpeta privada de la app) ----
+const GCID=(typeof window!=="undefined"&&window.YC_GOOGLE_CLIENT_ID)||"";
+let gTok=null,gExp=0,gTC=null,gTry=0,gCb=null,gSilent=false;const GF="yugen-chaya-save.json";
+const gLinked=()=>{try{return localStorage.getItem("yc1g")==="1"}catch(e){return false}};
+const gOk=()=>!!gTok&&Date.now()<gExp;
+function gScript(cb){if(window.google&&google.accounts&&google.accounts.oauth2)return cb();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=cb;s.onerror=()=>toast("No se pudo cargar Google. Revisa tu conexi\u00f3n.");document.head.appendChild(s)}
+function gAuth(cb,first,silent){if(!GCID)return;gCb=cb;gSilent=!!silent;gScript(()=>{try{if(!gTC)gTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:"https://www.googleapis.com/auth/drive.appdata",
+ callback:r=>{if(r&&r.access_token){gTok=r.access_token;gExp=Date.now()+(r.expires_in||3600)*1000-6e4;try{localStorage.setItem("yc1g","1")}catch(e){}if(gCb)gCb()}else if(!gSilent)toast("No se pudo iniciar sesi\u00f3n con Google.")},
+ error_callback:()=>{if(!gSilent)toast("No se pudo iniciar sesi\u00f3n con Google.")}});gTC.requestAccessToken({prompt:first?"select_account":""})}catch(e){if(!gSilent)toast("No se pudo iniciar sesi\u00f3n con Google.")}})}
+async function gApi(u,o){const r=await fetch(u,o);if(r.status===401){gTok=null;throw new Error("401")}if(!r.ok)throw new Error(r.status);return r}
+const gH=x=>Object.assign({Authorization:"Bearer "+gTok},x||{});
+async function gFind(){const r=await gApi("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)&q="+encodeURIComponent("name='"+GF+"'"),{headers:gH()});const j=await r.json();return j.files&&j.files[0]||null}
+async function gSave(){if(!gOk())return false;try{S.t=Date.now();const body=JSON.stringify(S),f=await gFind();
+ if(f)await gApi("https://www.googleapis.com/upload/drive/v3/files/"+f.id+"?uploadType=media",{method:"PATCH",headers:gH({"Content-Type":"application/json"}),body});
+ else{const b="yc"+Date.now();await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:gH({"Content-Type":"multipart/related; boundary="+b}),body:"--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:GF,parents:["appDataFolder"]})+"\r\n--"+b+"\r\nContent-Type: application/json\r\n\r\n"+body+"\r\n--"+b+"--"})}return true}catch(e){return false}}
+async function gGet(){try{const f=await gFind();if(!f)return null;const r=await gApi("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media",{headers:gH()});return await r.json()}catch(e){return null}}
+function fixS(){while(S.g.length<GENS.length)S.g.push(0);while(S.u.length<UPS.length)S.u.push(0);while(S.te.length<TEAS.length)S.te.push(0)}
+function gApply(o){S=Object.assign(S0(),o);fixS();try{localStorage.setItem("yc1",JSON.stringify(S))}catch(e){}offl((Date.now()-(S.t||Date.now()))/1000);S.t=Date.now();sig="";tab=1;render();toast("Partida cargada de Google.")}
+const gDo=(fn,first)=>{if(gOk())fn();else gAuth(fn,first||!gLinked())};
+function openCloud(){panel("Cuenta de Google"+JP("\u30af\u30e9\u30a6\u30c9 \u00b7 \u304f\u3089\u3046\u3069"));
+ if(!GCID){$("encb").innerHTML='<div class="row"><div class="tx"><span>Esta versi\u00f3n no tiene activado el guardado con Google.</span></div></div>'+mb("qb","Volver al men\u00fa");$("qb").onclick=openMenu;return}
+ $("encb").innerHTML='<div class="row"><div class="tx"><span>Guarda tu partida en tu cuenta de Google (carpeta privada de la app en Drive) para recuperarla aunque borres las cookies o cambies de dispositivo.</span></div></div><div class="row"><div class="tx"><b id="gs"></b></div></div>'+mb("gl","<b>Vincular / guardar ahora</b>")+mb("gd","<b>Cargar partida de la nube</b>")+mb("gu","<b>Desvincular</b>")+mb("qb","Volver al men\u00fa");
+ const st=()=>{$("gs").textContent=gLinked()?(gOk()?"Conectado":"Vinculada (reconecta para sincronizar)"):"No vinculada"};st();let arm=false;
+ $("gl").onclick=()=>gDo(()=>gSave().then(ok=>{toast(ok?"Partida guardada en Google.":"No se pudo guardar.");st()}));
+ $("gd").onclick=()=>{if(!arm){arm=true;$("gd").innerHTML="<b>Toca otra vez para confirmar</b>";return}arm=false;gDo(()=>gGet().then(o=>{if(!o)toast("No hay partida en la nube.");else{gApply(o);$("enc").hidden=true}}))};
+ $("gu").onclick=()=>{try{localStorage.removeItem("yc1g")}catch(e){}try{if(gTok&&window.google)google.accounts.oauth2.revoke(gTok)}catch(e){}gTok=null;st();toast("Cuenta desvinculada.")};
+ $("qb").onclick=openMenu}
+setInterval(()=>{if(GCID&&gLinked()&&gOk()&&!document.hidden)gSave()},120000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&GCID&&gLinked()&&gOk())gSave()});
+document.addEventListener("pointerdown",()=>{if(GCID&&gLinked()&&!gOk()&&Date.now()-gTry>3e5){gTry=Date.now();gAuth(null,false,true)}});
+// ---- Gran Apertura (segundo prestigio) y sellos dorados ----
+const baseSeen=()=>{let n=0;for(let i=0;i<19;i++)if(S.seen.includes("y"+i))n++;return n};
+const gaNeed=()=>60+30*S.ga;
+const gaGain=()=>1+Math.floor(S.L/15);
+const gaReady=()=>baseSeen()>=19&&S.L>=gaNeed();
+const sAv=()=>S.sg-S.ss;
+const SEALS=[
+{i:"\u7e41",n:"Sello de prosperidad",j:"\u7e41\u6804 \u00b7 \u306f\u3093\u3048\u3044",d:"\u00d71.2 de producci\u00f3n por nivel.",max:8},
+{i:"\u706f",n:"Sello de luz",j:"\u706f \u00b7 \u3072",d:"+20% de Linternas por reinauguraci\u00f3n, por nivel.",max:5},
+{i:"\u970a",n:"Sello de los esp\u00edritus",j:"\u970a \u00b7 \u308c\u3044",d:"\u00d71.3 a las propinas de y\u014dkai por nivel.",max:5},
+{i:"\u8336",n:"Sello del t\u00e9",j:"\u8336 \u00b7 \u3061\u3083",d:"+25% al bonus de todos los t\u00e9s, por nivel.",max:5},
+{i:"\u7d99",n:"Sello de herencia",j:"\u7d99\u627f \u00b7 \u3051\u3044\u3057\u3087\u3046",d:"Cada Gran Apertura empieza con 5 reinauguraciones por nivel.",max:6}];
+const GAUNL=[["Benzaiten","Uji-cha","Ry\u016b"],["Ebisu","Yame-cha","Baku"],["Daikokuten","Sayama-cha","Yamata-no-Orochi"]];
+function gaModal(g){const el=$("ny"),u=GAUNL[Math.min(S.ga,GAUNL.length)-1];el.hidden=false;
+ el.innerHTML='<div class="ib nyc"><div class="hint" style="color:#f4b942;margin:0 0 6px">Gran Apertura</div><div class="ie"><svg viewBox="0 0 60 60"><rect x="6" y="6" width="48" height="48" rx="6" fill="#c2453d" stroke="#8a1f1a" stroke-width="3"/><text x="30" y="43" font-size="34" text-anchor="middle" fill="#f4d58a" font-family="serif">\u958b</text></svg></div><h2>\u91d1\u5370 +'+g+'</h2><i class="jp">\u5927\u958b\u5e97 \u00b7 \u3060\u3044\u304b\u3044\u3066\u3093</i><p>\u00a1Gran Apertura! Has ganado '+g+' sellos dorados.'+(S.ga<=GAUNL.length?'<br>Desbloqueado: '+u.join(" \u00b7 "):"")+'</p><button class="mb ib1">Seguir</button></div>';
+ el.querySelector(".ib1").onclick=()=>{el.hidden=true;el.innerHTML="";nextY()}}
+function doGA(){const g=gaGain(),o={ga:S.ga+1,sg:S.sg+g,pc:5*S.sl[4]};["seen","fr","ac","clk","tq","ev","om","oc","ot","pb","yb","qd","bo","intro","sl","ss","qh","fn","fc","ft","fh","fu","fx","ib","fs"].forEach(x=>o[x]=S[x]);
+ S=Object.assign(S0(),o);fixS();sig="";tab=1;render();gaModal(g)}
+function gaCard(){if(!(S.pc>=3||S.ga>0||baseSeen()>=12))return document.createComment("");
+ const el=document.createElement("div");el.className="row rm";
+ el.innerHTML='<div class="ic">🏯</div><div class="tx"><b>Gran Apertura nv.'+S.ga+'</b><i class="jp">\u5927\u958b\u5e97 \u00b7 \u3060\u3044\u304b\u3044\u3066\u3093</i><span>Cuando todo el desfile de esp\u00edritus ha pasado por tu caf\u00e9, puedes reabrirlo desde cero. Pierdes casi todo (incluidas Linternas e incienso), pero ganas sellos dorados permanentes.</span><em class="rs"></em><div class="ra"></div></div>';
+ const st=el.querySelector(".rs"),b=document.createElement("button");b.className="rb";el.querySelector(".ra").appendChild(b);let arm=false;
+ b.onclick=()=>{if(!gaReady())return;if(!arm){arm=true;b.textContent="Toca otra vez para confirmar";setTimeout(()=>{arm=false},4000);return}doGA()};
+ const u=()=>{const s="Desfile: "+baseSeen()+"/19 \u00b7 Linternas: "+S.L+"/"+gaNeed();if(st.dataset.s!==s){st.dataset.s=s;st.textContent=s}
+  if(!arm){const l="Gran Apertura \u00b7 +"+gaGain()+" sellos";if(b.dataset.l!==l){b.dataset.l=l;b.textContent=l}}b.disabled=!gaReady()};u();UP.push(u);return el}
+function sealCards(L){const hd=document.createElement("div");hd.className="row rm";
+ hd.innerHTML='<div class="ic">\u91d1</div><div class="tx"><b>Sellos dorados</b><i class="jp">\u91d1\u5370 \u00b7 \u304d\u3093\u3044\u3093</i><em class="rs"></em></div>';
+ const st=hd.querySelector(".rs"),u=()=>{const s="Disponibles: "+sAv()+" \u00b7 Totales: "+S.sg+" \u00b7 Producci\u00f3n \u00d7"+gm().toFixed(2)+(sealsMax()?"":" · Con todos los sellos al máximo se abre la plantación de té");if(st.dataset.s!==s){st.dataset.s=s;st.textContent=s}};u();UP.push(u);L.appendChild(hd);
+ SEALS.forEach((x,i)=>{const lv=S.sl[i],mx=lv>=x.max,cost=Math.ceil(1+lv*1.5),el=document.createElement("div");el.className="row rm";
+  el.innerHTML='<div class="ic">'+x.i+'</div><div class="tx"><b>'+x.n+' nv.'+lv+'</b><i class="jp">'+x.j+'</i><span>'+x.d+'</span><div class="ra"></div></div>';
+  const ra=el.querySelector(".ra");
+  if(mx)ra.innerHTML='<em class="rs">M\u00e1ximo</em>';
+  else{const b=document.createElement("button");b.className="rb";b.textContent="Mejorar \u00b7 "+cost+" \u91d1\u5370";b.onclick=()=>{if(sAv()>=cost){S.ss+=cost;S.sl[i]++;render()}else toast("No tienes sellos suficientes.")};ra.appendChild(b);const u2=()=>{b.disabled=sAv()<cost};u2();UP.push(u2)}
+  L.appendChild(el)})}
+// ---- Estaciones visuales: el caf\u00e9 cambia con la estaci\u00f3n y con el festival activo ----
+const SEAS={sp:["🌸","🌸","🌷"],su:["\u2728","\u2728","🌿"],au:["🍁","🍂"],wi:["\u2744\ufe0f","\u2744\ufe0f","\u2728"]};
+const FD={"A\u00f1o Nuevo":{s:"wi",e:["🎍","\u2728"]},"Setsubun":{s:"wi",e:["🫘","🫘","👹"]},"Hanami":{s:"sp",e:["🌸","🌸","🌸","🌷"]},"Tanabata":{s:"su",e:["🎋","\u2b50","\u2728"]},"Obon":{s:"su",e:["🏮"],up:1},"Tsukimi":{s:"au",e:["\u2728","🍂"],moon:1},"Momijigari":{s:"au",e:["🍁","🍁","🍂"]},"B\u014dnenkai":{s:"wi",e:["🍶","\u2728","🎆"],up:1}};
+const RMOT=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+function seasonNow(){const f=fe(),d=f&&FD[f.n];if(d)return{s:d.s,e:d.e,up:d.up,moon:d.moon,f:1};const m=new Date().getMonth()+1,s=m>=3&&m<=5?"sp":m>=6&&m<=8?"su":m>=9&&m<=11?"au":"wi";return{s,e:SEAS[s],f:0}}
+let snN=0;
+function seasonUpd(){const st=$("stage");if(!st)return;const z=seasonNow();if(st.dataset.s!==z.s)st.dataset.s=z.s;const mo=$("moon");if(mo)mo.hidden=!z.moon;
+ if(document.hidden||RMOT||snN>(z.f?16:9))return;
+ const p=document.createElement("span");p.className="sn"+(z.up?" up":"");p.textContent=z.e[Math.floor(Math.random()*z.e.length)];
+ p.style.left=(Math.random()*94)+"%";p.style.setProperty("--dx",(Math.random()*60-30)+"px");p.style.setProperty("--rt",(Math.random()*360)+"deg");p.style.animationDuration=(6+Math.random()*5)+"s";p.style.fontSize=(12+Math.random()*8)+"px";
+ st.appendChild(p);snN++;setTimeout(()=>{p.remove();snN--},11500)}
+setInterval(seasonUpd,900);seasonUpd();
+// ---- Plantación de té (茶畑): un mundo nuevo de cultivo y recolección ----
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const CROPS=[
+{n:"Sencha",j:"煎茶 · せんちゃ",i:"🌱",t:4,y:6,l:0},{n:"Matcha",j:"抹茶 · まっちゃ",i:"🍃",t:12,y:22,l:6},{n:"Hojicha",j:"ほうじ茶 · ほうじちゃ",i:"🌿",t:20,y:40,l:12},
+{n:"Gyokuro",j:"玉露 · ぎょくろ",i:"☘️",t:45,y:110,l:22},{n:"Shincha",j:"新茶 · しんちゃ",i:"🍀",t:120,y:320,l:40},{n:"Kabusecha",j:"被せ茶 · かぶせちゃ",i:"🪴",t:240,y:900,l:70}];
+const FUPG=[
+{n:"Riego",j:"灌漑 · かんがい",d:"Los cultivos crecen un 10% más rápido por nivel.",c:20,g:1.6,max:10},
+{n:"Abono",j:"肥料 · ひりょう",d:"+15% de hojas por cosecha, por nivel.",c:25,g:1.6,max:10},
+{n:"Recolectoras",j:"摘み子 · つみこ",d:"Cosechan y vuelven a plantar solas mientras juegas: 1 parcela cada 10 s por nivel.",c:150,g:2.2,max:5}];
+const INF=[
+{n:"Té de la casa",j:"家のお茶 · いえのおちゃ",d:"Producción ×1.5 durante 30 min.",c:30,m:30},
+{n:"Té de cortesía",j:"おもてなし · おもてなし",d:"Propinas de yōkai ×2 durante 30 min.",c:45,m:30},
+{n:"Té del amanecer",j:"夜明けのお茶 · よあけのおちゃ",d:"El doble de visitas de yōkai durante 20 min.",c:60,m:20}];
+const SF={sp:1.4,su:1,au:1.1,wi:.7},SNAME={sp:"primavera",su:"verano",au:"otoño",wi:"invierno"};
+let world="cafe",selCrop=0,FUP=[];
+const FUPrun=()=>FUP.forEach(f=>f());
+const sealsMax=()=>S.sl.every((v,i)=>v>=SEALS[i].max);
+const farmOpen=()=>sealsMax();
+const seedC=()=>Math.max(50,Math.ceil(ps()*20));
+const fYield=c=>Math.round(c.y*(1+.15*S.fu[1]));
+const fTime=c=>Math.max(30000,c.t*60000*Math.pow(.9,S.fu[0])/SF[seasonNow().s]);
+const plotC=()=>Math.ceil(30*Math.pow(1.7,S.fn-3));
+const mm=ms=>{const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+" h "+m%60+" min":m+" min"};
+function plant(i){const c=CROPS[selCrop];if(!c||S.L<c.l||S.fc[i]>=0)return false;const k=seedC();if(S.e<k)return false;S.e-=k;S.fc[i]=selCrop;S.ft[i]=Date.now()+fTime(c);return true}
+function harvest(i){const c=CROPS[S.fc[i]];let y=fYield(c);if(Math.random()<.05){y*=2;toast("Cosecha excepcional: ×2 hojas.")}S.fh+=y;S.fx+=y;S.fc[i]=-1;S.ft[i]=0}
+function plotAct(i){if(S.fc[i]<0){if(!plant(i))toast("No tienes esencia suficiente.")}else if(Date.now()>=S.ft[i])harvest(i);FUPrun()}
+function autoFarm(){let n=S.fu[2];for(let i=0;i<S.fn&&n>0;i++){if(S.fc[i]>=0&&Date.now()>=S.ft[i]){const cr=S.fc[i];harvest(i);n--;const k=seedC();if(S.e>=k){S.e-=k;S.fc[i]=cr;S.ft[i]=Date.now()+fTime(CROPS[cr])}}}if(world==="farm")FUPrun()}
+function setWorld(w){world=w;$("app").classList.toggle("farm",w==="farm");wbUpd();if(w==="farm")renderFarm()}
+function wbUpd(){const b=$("wb"),o=farmOpen();if(!o&&world==="farm"){world="cafe";$("app").classList.remove("farm")}if(b.hidden===o)b.hidden=!o;
+ if(o&&!b.dataset.b){b.dataset.b=1;b.innerHTML='<button id="wc">☕ Café</button><button id="wf">🌱 Plantación</button>';$("wc").onclick=()=>setWorld("cafe");$("wf").onclick=()=>setWorld("farm")}
+ if(o&&!S.fs){S.fs=1;toast("¡Se abre un mundo nuevo: la plantación de té!")}
+ if(o){$("wc").className=world==="cafe"?"on":"";$("wf").className=world==="farm"?"on":""}}
+function renderFarm(){const F=$("farm");FUP=[];F.innerHTML="";
+ const add=(cls,h)=>{const d=document.createElement("div");d.className=cls;d.innerHTML=h;F.appendChild(d);return d};
+ const mk=(par,txt,fn)=>{const b=document.createElement("button");b.className="rb";b.textContent=txt;b.onclick=fn;par.appendChild(b);return b};
+ const sub=(el,s)=>el.querySelector(s);
+ const hd=add("row rm",'<div class="ic">茶</div><div class="tx"><b>Plantación</b><i class="jp">茶畑 · ちゃばたけ</i><em class="rs fa"></em><em class="rs fz"></em></div>');
+ const A=sub(hd,".fa"),Z=sub(hd,".fz");
+ FUP.push(()=>{const s=seasonNow().s,t1="Hojas: "+fmt(S.fh)+" · Cosecha total: "+fmt(S.fx)+" · Maestría ×"+fm().toFixed(2),t2="Estación: "+SNAME[s]+" · crecimiento ×"+SF[s];if(A.dataset.s!==t1){A.dataset.s=t1;A.textContent=t1}if(Z.dataset.s!==t2){Z.dataset.s=t2;Z.textContent=t2}});
+ const sc=add("row rm",'<div class="tx"><b>Cultivo a plantar</b><div class="ra"></div></div>'),cr=sub(sc,".ra"),cbs=[];
+ CROPS.forEach((c,i)=>{if(S.L>=c.l)cbs[i]=mk(cr,c.i+" "+c.n,()=>{selCrop=i;FUPrun()})});
+ const nl=CROPS.find(c=>S.L<c.l);if(nl){const e=document.createElement("em");e.className="rs";e.textContent="🔒 "+nl.n+" · "+nl.l+" 🏮";cr.appendChild(e)}
+ FUP.push(()=>cbs.forEach((b,i)=>{if(b)b.className="rb"+(selCrop===i?" sel":"")}));
+ const bk=add("row rm",'<div class="tx"><div class="ra"></div></div>'),rb=sub(bk,".ra");
+ mk(rb,"Plantar todo",()=>{for(let i=0;i<S.fn;i++)if(S.fc[i]<0)plant(i);FUPrun()});
+ mk(rb,"Cosechar todo",()=>{for(let i=0;i<S.fn;i++)if(S.fc[i]>=0&&Date.now()>=S.ft[i])harvest(i);FUPrun()});
+ const g=add("pls","");
+ for(let i=0;i<S.fn;i++){const p=document.createElement("div");p.className="pl";p.innerHTML='<b class="pn"></b><div class="pg"><i class="bar"></i></div><span class="pt"></span><div class="ra"></div>';g.appendChild(p);
+  const N=sub(p,".pn"),Bar=sub(p,".bar"),T=sub(p,".pt"),b=mk(sub(p,".ra"),"",()=>plotAct(i));
+  FUP.push(()=>{const t=Date.now(),c=S.fc[i]>=0?CROPS[S.fc[i]]:null;let nm="Vacía",tx="",w=0,l,d=false;
+   if(!c){l="Plantar · "+fmt(seedC());d=!(CROPS[selCrop]&&S.L>=CROPS[selCrop].l)}
+   else if(t<S.ft[i]){nm=c.i+" "+c.n;tx="Creciendo · faltan "+mm(S.ft[i]-t);w=Math.max(0,Math.min(100,100*(1-(S.ft[i]-t)/fTime(c))));l="Creciendo…";d=true}
+   else{nm=c.i+" "+c.n;tx="¡Lista!";w=100;l="Cosechar · +"+fYield(c)}
+   if(N.dataset.s!==nm){N.dataset.s=nm;N.textContent=nm}if(T.dataset.s!==tx){T.dataset.s=tx;T.textContent=tx}Bar.style.width=w+"%";if(b.dataset.l!==l){b.dataset.l=l;b.textContent=l}b.disabled=d})}
+ add("row rm",'<div class="tx"><b>Mejoras de la plantación</b></div>');
+ FUPG.forEach((u,i)=>{const lv=S.fu[i],cost=Math.ceil(u.c*Math.pow(u.g,lv)),el=add("row rm",'<div class="tx"><b>'+u.n+' nv.'+lv+'</b><i class="jp">'+u.j+'</i><span>'+u.d+'</span><div class="ra"></div></div>');
+  if(lv>=u.max)sub(el,".ra").innerHTML='<em class="rs">Máximo</em>';
+  else{const b=mk(sub(el,".ra"),"Mejorar · "+cost+" hojas",()=>{if(S.fh>=cost){S.fh-=cost;S.fu[i]++;renderFarm()}else toast("No tienes hojas suficientes.")});FUP.push(()=>{b.disabled=S.fh<cost})}});
+ if(S.fn<12){const cost=plotC(),el=add("row rm",'<div class="tx"><b>Parcela nueva</b><i class="jp">畑 · はたけ</i><span>Más espacio para cultivar.</span><div class="ra"></div></div>');
+  const b=mk(sub(el,".ra"),"Comprar · "+cost+" hojas",()=>{if(S.fh>=cost){S.fh-=cost;S.fn++;renderFarm()}else toast("No tienes hojas suficientes.")});FUP.push(()=>{b.disabled=S.fh<cost})}
+ add("row rm",'<div class="tx"><b>Infusiones para el café</b></div>');
+ INF.forEach((x,i)=>{const el=add("row rm",'<div class="tx"><b>'+x.n+'</b><i class="jp">'+x.j+'</i><span>'+x.d+'</span><em class="rs"></em><div class="ra"></div></div>'),st=sub(el,".rs");
+  const b=mk(sub(el,".ra"),"Preparar · "+x.c+" hojas",()=>{if(S.fh>=x.c){S.fh-=x.c;S.ib[i]=Math.max(Date.now(),S.ib[i])+x.m*60000;FUPrun()}else toast("No tienes hojas suficientes.")});
+  FUP.push(()=>{b.disabled=S.fh<x.c;const t=Date.now(),s=S.ib[i]>t?"Activo: "+mm(S.ib[i]-t):"";if(st.dataset.s!==s){st.dataset.s=s;st.textContent=s}})});
+ FUPrun()}
+setInterval(()=>{if(world==="farm")FUPrun()},1000);
+setInterval(()=>{if(S.fu[2]>0&&!document.hidden)autoFarm()},10000);
+// ---- Pantalla de inicio (solo en una partida nueva) ----
+const KM='<svg viewBox="0 0 120 80"><path d="M16 14Q27 32 26 46Q25 58 16 58Q7 58 6 46Q5 32 16 14Z" fill="#8fd3f5" opacity=".8"/><path d="M16 30Q21 40 20 48Q19 54 16 54Q13 54 12 48Q11 40 16 30Z" fill="#e8f8ff"/><path d="M104 22Q113 36 112 46Q111 56 104 56Q97 56 96 46Q95 36 104 22Z" fill="#8fd3f5" opacity=".7"/><g transform="translate(28 4) scale(1.6)"><path d="M4 4L15 12H25L36 4Q39 24 20 43Q1 24 4 4Z" fill="#f8f3e6" stroke="#1a0f09" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 14Q12 20 14 27M32 14Q28 20 26 27" stroke="#c2453d" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M12 23q3-2.5 6 0M22 23q3-2.5 6 0" stroke="#f4b942" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="17" r="1.6" fill="#c2453d"/><ellipse cx="20" cy="34" rx="2.6" ry="2" fill="#1a0f09"/></g></svg>';
+const INTRO=[
+["La casa de té al final del camino","幽玄茶屋 · ゆうげんちゃや","🏮","Al final de un sendero de farolillos, donde la niebla toca el bosque, hay una vieja casa de té que solo abre de noche. Lleva años sin dueño… hasta hoy."],
+["Los visitantes de la noche","妖怪 · ようかい",KM,"Los yōkai, los espíritus del folclore japonés, no resisten el aroma del té. Kappa, tengu, kitsune… pasan junto a tu tetera y te dejan propina en esencia (霊気). Los más poderosos solo vienen si tu casa los atrae."],
+["Tu casa, tus ayudantes","幽玄 · ゆうげん","🍵","Toca la tetera para servir té y contrata ayudantes que trabajen por ti, incluso mientras duermes. Cuando todo prospere, reinaugura el café: una linterna nueva ilumina el camino. Yūgen es la belleza que se intuye entre la niebla: descubre qué hay más allá."]];
+function showIntro(){let i=0;const el=$("intro");el.hidden=false;
+ const end=()=>{S.intro=1;el.hidden=true;el.innerHTML=""};
+ const go=()=>{const p=INTRO[i],last=i===INTRO.length-1,ff=Array.from({length:9},()=>'<span class="ff" style="left:'+(Math.random()*100|0)+'%;top:'+(Math.random()*100|0)+'%;animation-delay:'+(-Math.random()*6).toFixed(1)+'s"></span>').join("");
+  el.innerHTML=ff+'<div class="ib"><div class="ie">'+p[2]+'</div><h2>'+p[0]+'</h2><i class="jp">'+p[1]+'</i><p>'+p[3]+'</p><div class="dots">'+INTRO.map((_,k)=>'<span class="dot'+(k===i?' on':'')+'"></span>').join("")+'</div><button class="mb ib1">'+(last?"Abrir la casa de té":"Siguiente")+'</button>'+(last?"":'<button class="skip">Saltar</button>')+(GCID?'<br><button class="skip" id="ig">☁ Entrar con Google</button>':"")+'</div>';
+  el.querySelector(".ib1").onclick=()=>{if(last)end();else{i++;go()}};const s=el.querySelector(".skip");if(s)s.onclick=end;const ig=el.querySelector("#ig");if(ig)ig.onclick=()=>gAuth(async()=>{const o=await gGet();if(o){gApply(o);end()}else{toast("Cuenta vinculada. Tu partida se guardará en Google.");gSave()}},true)};
+ go()}
+// ---- Menú, test diario y reinicio ----
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const mb=(id,h)=>'<button class="mb" id="'+id+'">'+h+'</button>';
+const JP=s=>' <i class="jp" style="display:inline">'+s+'</i>';
+function panel(t){$("etl").innerHTML=t;$("ecnt").textContent="";$("enc").hidden=false}
+function openEnc(){track();S.ev++;fillEnc();$("etl").innerHTML="Enciclopedia"+JP("図鑑 · ずかん");$("enc").hidden=false}
+function openMenu(){panel("Menú"+JP("メニュー"));
+ $("encb").innerHTML=mb("m1","<b>📖 Enciclopedia</b><i class=\"jp\">図鑑 · ずかん</i>")+mb("m2","<b>🎓 Saber y poder</b><i class=\"jp\">知は力 · ちはちから</i><span>"+(S.qd===today()?"Ya hecho hoy. Vuelve mañana.":"Disponible hoy: 3 aciertos de 5 = ×2 durante 1 h")+(bm()>1?" · Boost activo: "+Math.ceil((S.bo-Date.now())/60000)+" min":"")+"</span>")+mb("m8","<b>📅 Festivales</b><i class=\"jp\">祭り · まつり</i><span>"+(fe()?fe().i+" "+fe().n:"")+"</span>")+mb("m6","<b>⛩ Santuario</b><i class=\"jp\">御神籤 · おみくじ</i><span>"+omStatus()+"</span>")+mb("m4","<b>🏆 Logros</b><i class=\"jp\">実績 · じっせき</i><span>"+S.ac.length+" / "+ACH.length+" · +"+S.ac.length+"%</span>")+mb("m5","<b>🌐 Idioma</b><i class=\"jp\">言語 · げんご</i><span>"+LN[LG]+"</span>")+mb("m10","<b>\u2601 Cuenta de Google</b><i class=\"jp\">\u30af\u30e9\u30a6\u30c9 \u00b7 \u304f\u3089\u3046\u3069</i><span>"+(GCID?(gLinked()?(gOk()?"Conectado":"Vinculada (reconecta para sincronizar)"):"No vinculada"):"No disponible")+"</span>")+mb("m7","<b>💾 Copia de seguridad</b><i class=\"jp\">バックアップ</i>")+mb("m3","<b>🗑 Reinicio total</b><i class=\"jp\">初期化 · しょきか</i>");
+ $("m1").onclick=openEnc;$("m2").onclick=openQuiz;$("m3").onclick=openReset;$("m4").onclick=openAch;$("m5").onclick=openLang;$("m6").onclick=openOm;$("m8").onclick=openFest;$("m7").onclick=openBak;$("m10").onclick=openCloud}
+function openReset(){panel("Reinicio total"+JP("初期化"));
+ $("encb").innerHTML='<div class="row"><div class="tx"><b>¿Seguro que quieres borrar todo?</b><span>Se perderán esencia, ayudantes, Linternas, teteras, logros, enciclopedia y el boost. No se puede deshacer.</span></div></div>'+mb("r1","Cancelar")+mb("r2","Sí, borrar todo").replace('class="mb"','class="mb dng"');
+ $("r1").onclick=openMenu;$("r2").onclick=()=>{S=S0();try{localStorage.removeItem("yc1")}catch(e){}$("enc").hidden=true;sig="";tab=1;render();showIntro()}}
+const QZ=[
+["¿Cómo se dice «gracias» en japonés?","Arigatō (ありがとう)","Sayōnara","Konnichiwa","Moshi moshi","«Sayōnara» es adiós y «konnichiwa», buenas tardes."],
+["¿Qué significa «oishii» (美味しい)?","Delicioso","Bonito","Caliente","Cansado","Se dice al probar algo rico."],
+["¿Qué es el hiragana?","Un silabario japonés","Un tipo de té","Una prenda de vestir","Un instrumento","Junto al katakana y los kanji forma la escritura japonesa."],
+["¿Qué significa «kawaii» (かわいい)?","Adorable","Peligroso","Enorme","Antiguo","Es uno de los conceptos más queridos de la cultura japonesa."],
+["¿Cómo se dice «agua» en japonés?","Mizu (水)","Hi (火)","Kaze (風)","Tsuki (月)","Hi es fuego, kaze viento y tsuki luna."],
+["¿Qué se dice antes de comer?","Itadakimasu (いただきます)","Gochisōsama","Tadaima","Ojama shimasu","«Gochisōsama» se dice al terminar de comer."],
+["¿Qué significa «tadaima» (ただいま)?","«Ya he vuelto»","«Buenas noches»","«Perdón»","«Hasta luego»","Se dice al llegar a casa; se responde «okaeri» (おかえり)."],
+["¿Qué significa el kanji 山 (yama)?","Montaña","Río","Árbol","Sol","Su forma recuerda a tres picos."],
+["¿Cómo se llama la ceremonia tradicional del té?","Chanoyu (茶の湯)","Hanami","Ikebana","Kabuki","También se conoce como sadō, «el camino del té»."],
+["¿Qué es el hanami?","Contemplar los cerezos en flor","Un festival de fuegos artificiales","Un arte marcial","Una sopa de invierno","Cada primavera se hacen picnics bajo los sakura."],
+["¿Qué te quitas al entrar en una casa japonesa?","Los zapatos","El sombrero","La bufanda","Los guantes","Así se mantiene limpio el tatami."],
+["¿De qué están hechos los tatamis?","Paja de arroz y junco","Bambú","Seda","Piedra","Su aroma a hierba es inconfundible."],
+["¿Qué es un torii (鳥居)?","La puerta de un santuario sintoísta","Una espada","Una sandalia","Un dulce","Marca el paso del mundo cotidiano al sagrado."],
+["¿Cómo se llama el té verde en polvo de la ceremonia?","Matcha (抹茶)","Sencha","Hojicha","Genmaicha","Se bate con un chasen de bambú."],
+["¿Qué es el ikebana?","El arte de arreglar flores","Un tipo de caligrafía","Una forma de teatro","Un juego de mesa","Busca la armonía entre flores, ramas y espacio vacío."],
+["¿Qué es el kintsugi?","Reparar cerámica con laca y polvo de oro","Un tipo de espada","Un baño termal","Un instrumento","Convierte las grietas en parte de la belleza de la pieza."],
+["¿En qué fiesta se lanzan judías gritando «oni wa soto»?","Setsubun","Tanabata","Obon","Hanami","Se celebra en febrero para espantar a los oni."],
+["¿Qué instrumento tradicional tiene 13 cuerdas?","Koto","Shakuhachi","Taiko","Shamisen","El shamisen tiene 3 cuerdas; el shakuhachi es una flauta y el taiko, un tambor."],
+["¿Qué es un onsen?","Un baño termal natural","Un templo","Un mercado","Un barco","Hay miles en Japón, gracias a su actividad volcánica."],
+["¿Cómo se dice «hasta luego» en japonés?","Mata ne (またね)","Arigatō","Itadakimasu","Hai","«Mata ne» es «hasta luego»; «hai» significa «sí»."],
+["¿Qué significa «hai» (はい)?","Sí","No","Gracias","Perdón","Se usa para asentir o confirmar."],
+["¿Qué significa «iie» (いいえ)?","No","Sí","Quizá","Gracias","Es la forma educada de decir «no»."],
+["¿Cómo se dice «uno» en japonés?","Ichi (一)","Ni (二)","San (三)","Shi (四)","Ichi es 1, ni es 2 y san es 3."],
+["¿Qué número es «san» (三)?","Tres","Uno","Cinco","Diez","Tres trazos horizontales dibujan el kanji."],
+["¿Qué significa el kanji 日?","Sol o día","Luna","Fuego","Agua","Se lee «hi» o «nichi», y forma la palabra «Nihon»."],
+["¿Qué significa el kanji 月?","Luna o mes","Sol","Montaña","Árbol","Se lee «tsuki» o «getsu»."],
+["¿Qué significa el kanji 木 (ki)?","Árbol","Fuego","Río","Casa","Dos 木 juntos forman 林, «bosque»."],
+["¿Qué significa «sensei» (先生)?","Maestro","Estudiante","Cocinero","Vecino","Se usa también para médicos y artistas."],
+["¿Qué se dice a quien cocinó al terminar de comer?","Gochisōsama deshita","Itadakimasu","Ohayō","Sayōnara","Significa algo como «gracias por el festín»."],
+["¿Qué saludo se usa por la mañana?","Ohayō (おはよう)","Konbanwa","Oyasumi","Tadaima","«Konbanwa» es «buenas noches» al saludar y «oyasumi», «que descanses»."],
+["¿Qué significa «sumimasen» (すみません)?","Disculpe o perdón","Gracias","Buen provecho","Hasta mañana","También sirve para llamar la atención de alguien."],
+["¿Cuántos sistemas de escritura usa el japonés a la vez?","Tres: hiragana, katakana y kanji","Uno","Dos","Cuatro","A veces se añade el alfabeto latino, el rōmaji."],
+["¿Para qué se usa sobre todo el katakana?","Palabras de origen extranjero","Verbos japoneses","Nombres de ríos antiguos","Poesía clásica","Por ejemplo, «kōhī» (コーヒー) es café."],
+["¿Qué significa «neko» (猫)?","Gato","Perro","Pez","Pájaro","«Inu» es perro y «sakana», pez."],
+["¿Qué es el sushi tradicional?","Arroz aderezado con vinagre y pescado u otros ingredientes","Una sopa de miso","Un fideo frito","Un postre de judías","El arroz avinagrado es la clave."],
+["¿De qué está hecho el tofu?","Leche de soja cuajada","Arroz","Algas","Pescado","Es un alimento básico de la cocina japonesa."],
+["¿Qué es el miso?","Una pasta fermentada de soja","Un pescado","Una salsa de arroz dulce","Un té","Se usa para la sopa de miso, muy común en el desayuno."],
+["¿Cómo se llaman los palillos en japonés?","Hashi (箸)","Geta","Tabi","Obi","Clavarlos en el arroz se considera de mala educación."],
+["¿Qué es un kimono?","Una prenda tradicional con forma de T","Un tipo de sopa","Un abanico","Un teatro","Se cierra con un cinturón llamado obi."],
+["¿Cómo se llama el cinturón del kimono?","Obi","Geta","Tabi","Haori","Los tabi son los calcetines y el haori, la chaqueta."],
+["¿Qué es el origami?","El arte de plegar papel","Un tipo de espada","Una danza","Un instrumento","«Ori» es plegar y «kami», papel."],
+["¿Qué es el sumo?","Una lucha tradicional japonesa","Un juego de cartas","Una danza","Un arte de flores","Los luchadores se llaman rikishi."],
+["¿Qué es el kabuki?","Un teatro tradicional de trajes vistosos y maquillaje","Un tipo de sopa","Un arte marcial","Un templo","En el kabuki clásico, todos los papeles los hacen hombres."],
+["¿Qué es un haiku?","Un poema muy breve de 17 sílabas","Una novela larga","Una canción de cuna","Un cuento infantil","Suele seguir la estructura 5-7-5."],
+["¿Qué es un bonsái?","Un árbol en miniatura cultivado en maceta","Un tipo de té","Una piedra de jardín","Una cerámica","«Bon» es bandeja y «sai», plantar."],
+["¿Qué es un daruma?","Una muñeca de la suerte a la que se pinta un ojo al formular un deseo","Un tipo de sake","Un templo pequeño","Una espada corta","El segundo ojo se pinta cuando el deseo se cumple."],
+["¿Qué significa «karaoke» literalmente?","Orquesta vacía","Voz dorada","Canción libre","Micrófono mágico","Se canta sobre una pista musical sin voz."],
+["¿Qué fiesta honra a los antepasados con linternas en agosto?","Obon","Setsubun","Hanami","Tanabata","Se encienden linternas para guiar a los espíritus."],
+["¿Qué es el ramen?","Fideos en caldo","Un postre","Una verdura","Un pescado crudo","Hay variantes como shōyu, miso o tonkotsu."],
+["¿Cómo se llama la batidora de bambú del matcha?","Chasen","Chawan","Chashaku","Natsume","El chawan es el cuenco y el chashaku, la cucharilla."],
+["¿Cómo se llama el cuenco del matcha?","Chawan","Chasen","Kyūsu","Tetsubin","Se sostiene con ambas manos."],
+["¿Qué es un kyūsu?","Una tetera con asa lateral","Un cuenco de matcha","Un abanico","Una mesa baja","Suele llevar un colador interior."],
+["¿Qué té se hace con hojas cultivadas a la sombra y molidas?","Matcha","Sencha","Hojicha","Genmaicha","La sombra aumenta su dulzor y su color verde."],
+["¿Qué lleva el genmaicha además de té verde?","Arroz integral tostado","Flores de cerezo","Algas","Jengibre","Por eso huele a cereal tostado."],
+["¿Qué té verde tostado suele tener menos cafeína?","Hojicha","Gyokuro","Matcha","Sencha de primavera","El tostado le da color pardo y aroma ahumado."],
+["¿Cuándo se cosecha el shincha, el «té nuevo»?","En primavera","En invierno","En otoño","En verano","Es la primera cosecha del año."],
+["¿Qué región cercana a Kioto es famosa por su té y su matcha?","Uji","Hokkaidō","Okinawa","Nagasaki","Uji lleva siglos cultivando té."],
+["¿Qué significa «sadō» (茶道)?","El camino del té","El té helado","La casa de té","La hoja de té","Es otro nombre de la ceremonia del té."],
+["¿Cómo se llama el pabellón donde se hace la ceremonia del té?","Chashitsu","Torii","Genkan","Engawa","El genkan es la entrada y el engawa, la galería exterior."],
+["¿Cuál es la montaña más alta de Japón?","Monte Fuji","Monte Aso","Monte Tsukuba","Monte Rokkō","Mide unos 3776 metros."],
+["¿Cuál es la capital de Japón?","Tokio","Kioto","Osaka","Nagoya","Kioto fue la capital imperial hasta 1868."],
+["¿Qué era un samurái?","Un guerrero al servicio de un señor feudal","Un comerciante","Un agricultor","Un monje","Seguían un código de conducta llamado bushidō."],
+["¿Cómo se llama el período del gobierno de los shōgun Tokugawa?","Período Edo","Período Heian","Período Meiji","Período Jōmon","Duró de 1603 a 1868."],
+["¿Qué ciudad fue la antigua capital imperial, famosa por sus templos?","Kioto","Sapporo","Fukuoka","Yokohama","Conserva más de mil templos."],
+["¿Cuántas islas principales tiene Japón?","Cuatro","Dos","Seis","Diez","Honshū, Hokkaidō, Kyūshū y Shikoku."],
+["¿Qué era un shōgun?","El jefe militar que gobernaba en nombre del emperador","Un monje","Un maestro de té","Un pescador","Hubo shōgunes durante casi 700 años."],
+["¿Qué era un ninja (shinobi)?","Un espía o agente secreto","Un cocinero","Un pintor","Un campesino","Se asocian sobre todo con las regiones de Iga y Kōka."],
+["¿Qué es Hokkaidō?","La isla más al norte","Una montaña","Un tipo de arroz","Un templo","Es famosa por su nieve y sus lácteos."],
+["¿Qué mar baña la costa oeste de Japón?","Mar de Japón","Mar Rojo","Mar Caribe","Mar del Norte","Al este se extiende el océano Pacífico."],
+["¿Qué yōkai lleva un plato de agua en la cabeza?","Kappa","Tengu","Oni","Kitsune","Si se le derrama, pierde su fuerza."],
+["¿Qué yōkai de nariz larga vive en las montañas?","Tengu","Kappa","Nekomata","Hannya","Se lo asocia con los ascetas yamabushi."],
+["¿Cuántas colas puede llegar a tener un kitsune muy anciano?","Nueve","Dos","Tres","Una","Más colas suelen indicar más poder y sabiduría."],
+["¿Qué es una hitodama?","Una llama espectral azulada","Un pez","Un árbol","Una montaña","Se dice que es el alma de un difunto."],
+["¿Qué deidad es la diosa del sol en el sintoísmo?","Amaterasu","Benzaiten","Inari","Tsukuyomi","Tsukuyomi es el dios de la luna."],
+["¿Qué kami del arroz y la prosperidad tiene zorros como mensajeros?","Inari","Raijin","Susanoo","Ebisu","Tiene miles de santuarios por todo Japón."],
+["¿Qué dios controla el trueno?","Raijin","Fūjin","Ebisu","Daikokuten","Fūjin es el dios del viento."],
+["¿Qué criatura devora las pesadillas?","Baku","Oni","Kappa","Jorōgumo","Se le invoca al despertar de un mal sueño."],
+["¿Qué es un tanuki en el folclore?","Un mapache bromista que cambia de forma","Un pez gigante","Un árbol parlante","Un samurái","Sus estatuas atraen la prosperidad a las tiendas."],
+["¿Qué es un oni?","Un ogro con cuernos","Un gato mágico","Un pez dragón","Un monje","Se les espanta en la fiesta de Setsubun."]];
+function openQuiz(){panel("Saber y poder"+JP("知は力 · ちはちから"));
+ if(S.qd===today()){$("encb").innerHTML='<div class="row"><div class="tx"><b>Ya has hecho el test de hoy</b><span>Vuelve mañana para un nuevo intento.</span></div></div>'+mb("qb","Volver al menú");$("qb").onclick=openMenu;return}
+ $("encb").innerHTML='<div class="row"><div class="tx"><b>5 preguntas de idioma y cultura</b><span>Con 3 aciertos, tu producción se multiplica ×2 durante 1 hora. Solo puedes intentarlo una vez al día.</span></div></div>'+mb("qs","<b>Empezar</b>")+mb("qb","Volver al menú");
+ $("qb").onclick=openMenu;$("qs").onclick=startQuiz}
+function startQuiz(){S.qd=today();let pool=QZ.map((_,k)=>k).filter(k=>!(S.qh||[]).includes(k));if(pool.length<5){S.qh=[];pool=QZ.map((_,k)=>k)}
+ pool=shuf(pool);const pk5=pool.slice(0,5);S.qh=(S.qh||[]).concat(pk5).slice(-45);const qs=pk5.map(k=>QZ[k]);let i=0,sc=0;
+ const show=()=>{const q=qs[i],o=shuf([[q[1],1],[q[2],0],[q[3],0],[q[4],0]]);
+  $("encb").innerHTML='<div class="row"><div class="tx"><span>'+(i+1)+' / 5</span><b data-nt>'+q[0]+'</b></div></div>'+o.map((x,k)=>'<button class="mb" data-nt data-k="'+k+'">'+x[0]+'</button>').join("")+'<div id="qx"></div>';
+  const bs=[...document.querySelectorAll("#encb .mb")];
+  bs.forEach(b=>b.onclick=()=>{const ok=o[b.dataset.k][1];if(ok)sc++;bs.forEach((x,k)=>{x.disabled=true;if(o[k][1])x.classList.add("good");else if(x===b)x.classList.add("bad")});
+   $("qx").innerHTML='<div class="hint">'+(ok?"¡Correcto! ":"Casi. ")+'<span data-nt>'+q[5]+'</span></div>'+mb("qn",i<4?"Siguiente":"Ver resultado");$("qn").onclick=()=>{i++;i<5?show():end()}})};
+ const end=()=>{const w=sc>=3;if(w){S.bo=Date.now()+3600e3;S.tq++;if(sc===5)ach("pf")}$("encb").innerHTML='<div class="row"><div class="tx"><b>'+sc+' / 5</b><span>'+(w?"¡Aprobado! Producción ×2 durante 1 hora.":"Hoy no ha sido suficiente (hacen falta 3). Vuelve mañana.")+'</span></div></div>'+mb("qe","Cerrar");$("qe").onclick=()=>{$("enc").hidden=true}};
+ show()}
+document.addEventListener("pointerdown",()=>{if(mOn&&!pl)startMusic()});
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(mOn)AC.resume()});
+render();
+buildTR();xr();
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(a=>{if(a.nodeType===3){if(!skip(a))xl(a)}else if(a.nodeType===1){const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(!skip(n))xl(n)}}))).observe(document.body,{childList:true,subtree:true});
+if(!S.intro&&S.run===0&&S.clk===0)showIntro();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0&&location.hostname!=="localhost")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+</body>
+</html>
