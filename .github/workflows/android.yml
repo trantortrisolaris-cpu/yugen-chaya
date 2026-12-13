@@ -20,6 +20,13 @@ jobs:
       - name: Iconos de la app
         run: npx @capacitor/assets generate --android --iconBackgroundColor "#3a2314" --iconBackgroundColorDark "#3a2314"
         continue-on-error: true
+      - name: Comprobar iconos (si falta el fondo, usar iconos por defecto)
+        run: |
+          R=android/app/src/main/res
+          if ! ls $R/mipmap-*/ic_launcher_background.png >/dev/null 2>&1; then
+            echo "Falta ic_launcher_background: se quitan los iconos adaptativos"
+            rm -f $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
