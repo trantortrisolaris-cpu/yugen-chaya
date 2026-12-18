@@ -17,6 +17,12 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
+      - name: Tema claro fijo (sin oscurecimiento automático del WebView)
+        run: |
+          F=android/app/src/main/res/values/styles.xml
+          sed -i 's/Theme.AppCompat.DayNight.NoActionBar/Theme.AppCompat.Light.NoActionBar/' $F
+          sed -i 's#<style name="AppTheme[^"]*"[^>]*>#&\n        <item name="android:forceDarkAllowed">false</item>#' $F
+          cat $F
       - name: Iconos de la app
         run: npx @capacitor/assets generate --android --iconBackgroundColor "#3a2314" --iconBackgroundColorDark "#3a2314"
         continue-on-error: true

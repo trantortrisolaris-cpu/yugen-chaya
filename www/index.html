@@ -7,13 +7,13 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script src="config.js"></script>
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Yūgen Chaya</title>
 <meta name="claude:search" content="Juego incremental (idle) de móvil ambientado en una casa de té japonesa para espíritus yōkai. Tocas la tetera, contratas ayudantes, reinauguras el café, cultivas té en una plantación y completas una enciclopedia de yōkai y tés. Estética de tatami, madera y paneles shoji; también conocido como idle game o clicker japonés.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light;
+:root{color-scheme:only light;
   --bg:#f3e6d3;--bg2:#e8d3b5;--panel:#fff8ec;--ink:#3a2433;--mute:#7d6470;
   --accent:#c2453d;--gold:#d9992b;--ok:#4f8a6b;--line:#d9c2a0;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -597,7 +597,7 @@ const TR=[
 ['Sacar otro omikuji','Draw another omikuji','Tirer un autre omikuji','Pesca un altro omikuji'],['Sacar omikuji','Draw an omikuji','Tirer un omikuji','Pesca un omikuji'],[' · gratis',' · free',' · gratuit',' · gratis'],['No tienes esencia suficiente.','Not enough essence.','Pas assez d’essence.','Essenza insufficiente.'],
 ['Gran fortuna','Great blessing','Grande chance','Grande fortuna'],['Fortuna media','Middle blessing','Chance moyenne','Media fortuna'],['Buena fortuna','Good blessing','Bonne chance','Buona fortuna'],['Pequeña fortuna','Small blessing','Petite chance','Piccola fortuna'],['Fortuna futura','Future blessing','Chance à venir','Fortuna futura'],['Mala suerte','Misfortune','Malchance','Sfortuna'],['Gran desgracia','Great misfortune','Grande malchance','Grande sfortuna'],
 ['Producción ×','Production ×','Production ×','Produzione ×'],[' durante ',' for ',' pendant ',' per '],['Recibes ','You receive ','Tu reçois ','Ricevi '],['Pierdes ','You lose ','Tu perds ','Perdi '],['Los yōkai raros te visitan ×3','Rare yōkai visit you ×3','Les yōkai rares te rendent visite ×3','Gli yōkai rari ti visitano ×3'],
-['Copia de seguridad','Backup','Sauvegarde','Backup'],['Guarda tu partida como texto para llevarla a otro dispositivo o recuperarla si cambias de dirección web.','Save your game as text to move it to another device or recover it if the web address changes.','Enregistre ta partie sous forme de texte pour la transférer sur un autre appareil ou la récupérer si l’adresse web change.','Salva la partita come testo per portarla su un altro dispositivo o recuperarla se cambia l’indirizzo web.'],['Exportar partida','Export save','Exporter la partie','Esporta la partita'],['Importar partida','Import save','Importer la partie','Importa la partita'],['Copiado al portapapeles.','Copied to clipboard.','Copié dans le presse-papiers.','Copiato negli appunti.'],['Código no válido.','Invalid code.','Code invalide.','Codice non valido.'],
+['Copia de seguridad','Backup','Sauvegarde','Backup'],['Modo debug: todo desbloqueado.','Debug mode: everything unlocked.','Mode debug : tout est débloqué.','Modalità debug: tutto sbloccato.'],['Guarda tu partida como texto para llevarla a otro dispositivo o recuperarla si cambias de dirección web.','Save your game as text to move it to another device or recover it if the web address changes.','Enregistre ta partie sous forme de texte pour la transférer sur un autre appareil ou la récupérer si l’adresse web change.','Salva la partita come testo per portarla su un altro dispositivo o recuperarla se cambia l’indirizzo web.'],['Exportar partida','Export save','Exporter la partie','Esporta la partita'],['Importar partida','Import save','Importer la partie','Importa la partita'],['Copiado al portapapeles.','Copied to clipboard.','Copié dans le presse-papiers.','Copiato negli appunti.'],['Código no válido.','Invalid code.','Code invalide.','Codice non valido.'],
 ['Omikuji','Omikuji','Omikuji','Omikuji'],['Primer deseo','First wish','Premier vœu','Primo desiderio'],['Saca tu primer omikuji.','Draw your first omikuji.','Tire ton premier omikuji.','Pesca il tuo primo omikuji.'],['Bendecido','Blessed','Béni','Benedetto'],['Saca una gran fortuna.','Draw a great blessing.','Tire une grande chance.','Pesca una grande fortuna.'],
 ['Inari cultivador','Inari farmer','Inari cultivateur','Inari coltivatore'],['Susanoo del sake','Susanoo of sake','Susanoo du saké','Susanoo del sake'],['Izanagi purificador','Izanagi the purifier','Izanagi le purificateur','Izanagi il purificatore'],
 ['Tetera de laca de Wajima','Wajima lacquer teapot','Théière en laque de Wajima','Teiera in lacca di Wajima'],['Tetera de jade','Jade teapot','Théière en jade','Teiera di giada'],['Tetera imperial','Imperial teapot','Théière impériale','Teiera imperiale'],
@@ -705,8 +705,15 @@ function openOne(){const bt=$("omb"),free=S.ot<=Date.now(),c=Math.ceil(omCost())
 function openBak(){panel("Copia de seguridad"+JP("バックアップ"));
  $("encb").innerHTML='<div class="row"><div class="tx"><span>Guarda tu partida como texto para llevarla a otro dispositivo o recuperarla si cambias de dirección web.</span></div></div>'+mb("bx","<b>Exportar partida</b>")+'<textarea id="bt" rows="5" style="width:100%;font:12px monospace;border:2px solid var(--wood2);border-radius:3px;background:var(--panel);color:var(--ink);padding:8px"></textarea>'+mb("bi","<b>Importar partida</b>")+mb("qb","Volver al menú");
  $("bx").onclick=()=>{$("bt").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{navigator.clipboard.writeText($("bt").value);toast("Copiado al portapapeles.")}catch(e){}};
- $("bi").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bt").value.trim()))));if(typeof o.e!=="number")throw 0;localStorage.setItem("yc1",JSON.stringify(Object.assign(S0(),o)));location.reload()}catch(e){toast("Código no válido.")}};
+ $("bi").onclick=()=>{if($("bt").value.trim()==="BringTheTeaKudasai!"){debugAll();return}try{const o=JSON.parse(decodeURIComponent(escape(atob($("bt").value.trim()))));if(typeof o.e!=="number")throw 0;localStorage.setItem("yc1",JSON.stringify(Object.assign(S0(),o)));location.reload()}catch(e){toast("Código no válido.")}};
  $("qb").onclick=openMenu}
+// ---- Modo debug: con la clave secreta en "Importar partida" se desbloquea todo ----
+function debugAll(){const D=2e35;S.e+=D;S.run+=D;
+ S.L=Math.max(S.L,150);S.pc=Math.max(S.pc,25);S.ga=Math.max(S.ga,GAUNL.length);
+ S.sl=SEALS.map((x,i)=>Math.max(S.sl[i]||0,x.max));S.ss=Math.max(S.ss,S.sl.reduce((a,b)=>a+b,0));S.sg=Math.max(S.sg,S.ss+10);
+ S.fs=1;S.fn=12;S.fh+=1e6;
+ YKT.forEach((_,i)=>disc("y"+i));GENS.forEach((_,i)=>disc("g"+i));UPS.forEach((_,i)=>disc("u"+i));TEAS.forEach((_,i)=>disc("t"+i));POTS.forEach((_,i)=>disc("p"+i));CT.forEach((_,i)=>disc("c"+i));
+ try{localStorage.setItem("yc1",JSON.stringify(S))}catch(e){}toast("Modo debug: todo desbloqueado.");setTimeout(()=>location.reload(),900)}
 // ---- Festivales, amistad con yōkai, salas y aviso de yōkai nuevo ----
 const FRT=[5,20,60,150,400];
 const frLv=v=>FRT.filter(x=>v>=x).length;
